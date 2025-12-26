@@ -68,29 +68,29 @@ export const WeekView = ({ currentDate, events, onEventClick, onTimeSlotClick }:
   };
 
   return (
-    <div className="h-full flex flex-col bg-white">
+    <div className="h-full flex flex-col bg-white/50">
       {/* Week Header */}
-      <div className="grid grid-cols-8 border-b border-slate-200 bg-white sticky top-0 z-10 shadow-sm">
-        <div className="p-3 border-r border-slate-200">
-          <Clock className="text-slate-400" size={16} />
+      <div className="grid grid-cols-8 border-b border-slate-100/50 bg-white/60 sticky top-0 z-10 shadow-sm">
+        <div className="p-3 border-r border-slate-100/50">
+          <Clock className="text-slate-300" size={16} />
         </div>
         {weekDates.map((date, index) => {
           const isTodayDate = isToday(date);
           return (
             <div
               key={index}
-              className={`p-3 text-center border-r border-slate-200 transition-colors ${
-                isTodayDate ? 'bg-blue-50' : ''
+              className={`p-3 text-center border-r border-slate-100/50 transition-colors ${
+                isTodayDate ? 'bg-purple-50/60' : ''
               }`}
             >
-              <div className="text-xs font-medium text-slate-500 uppercase tracking-wide mb-1">
+              <div className="text-xs font-medium text-slate-400 uppercase tracking-wide mb-1">
                 {WEEKDAYS[date.getDay()].slice(0, 3)}
               </div>
               <div
                 className={`text-lg font-semibold transition-colors ${
                   isTodayDate
-                    ? 'w-8 h-8 mx-auto rounded-full bg-blue-500 text-white flex items-center justify-center'
-                    : 'text-slate-900'
+                    ? 'w-8 h-8 mx-auto rounded-lg bg-purple-500/80 text-white flex items-center justify-center'
+                    : 'text-slate-600'
                 }`}
               >
                 {date.getDate()}
@@ -106,7 +106,7 @@ export const WeekView = ({ currentDate, events, onEventClick, onTimeSlotClick }:
           {HOURS.map((hour) => (
             <div key={hour} className="contents">
               {/* Time Label */}
-              <div className="sticky left-0 bg-white border-r border-b border-slate-200 p-2 text-xs font-medium text-slate-500 text-right z-5">
+              <div className="sticky left-0 bg-white/50 border-r border-b border-slate-100/50 p-2 text-xs font-medium text-slate-400 text-right z-5">
                 {formatTime(hour)}
               </div>
 
@@ -120,9 +120,9 @@ export const WeekView = ({ currentDate, events, onEventClick, onTimeSlotClick }:
                 return (
                   <div
                     key={dayIndex}
-                    className={`min-h-[60px] border-r border-b border-slate-200 p-1 cursor-pointer transition-colors relative group ${
-                      isTodayDate ? 'bg-blue-50/30' : 'bg-white'
-                    } ${isHovered ? 'bg-slate-50' : 'hover:bg-slate-50'}`}
+                    className={`min-h-[60px] border-r border-b border-slate-100/50 p-1 cursor-pointer transition-colors relative group ${
+                      isTodayDate ? 'bg-purple-50/30' : 'bg-white/50'
+                    } ${isHovered ? 'bg-slate-50/40' : 'hover:bg-slate-50/30'}`}
                     onMouseEnter={() => setHoveredSlot(slotKey)}
                     onMouseLeave={() => setHoveredSlot(null)}
                     onClick={() => onTimeSlotClick?.(date, hour)}
@@ -140,16 +140,16 @@ export const WeekView = ({ currentDate, events, onEventClick, onTimeSlotClick }:
                             }}
                             className="text-xs p-1.5 rounded truncate cursor-pointer transition-colors hover:shadow-sm"
                             style={{
-                              background: `linear-gradient(135deg, ${eventColor}12, ${eventColor}20)`,
-                              borderLeft: `2px solid ${eventColor}`,
+                              background: `linear-gradient(135deg, ${eventColor}10, ${eventColor}18)`,
+                              borderLeft: `2px solid ${eventColor}80`,
                             }}
                             title={event.title}
                           >
-                            <div className="font-semibold truncate text-slate-900">
+                            <div className="font-semibold truncate text-slate-700">
                               {event.title}
                             </div>
                             {!event.allDay && (
-                              <div className="text-slate-600 text-xs">
+                              <div className="text-slate-500 text-xs">
                                 {new Date(event.startDate).toLocaleTimeString('en-US', {
                                   hour: '2-digit',
                                   minute: '2-digit',
@@ -172,13 +172,13 @@ export const WeekView = ({ currentDate, events, onEventClick, onTimeSlotClick }:
       {events.length === 0 && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <div className="text-center">
-            <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-slate-100 flex items-center justify-center">
-              <Calendar size={32} className="text-slate-400" />
+            <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-slate-100/50 flex items-center justify-center">
+              <Calendar size={32} className="text-slate-300" />
             </div>
-            <h3 className="text-base font-semibold text-slate-900 mb-1">
+            <h3 className="text-base font-semibold text-slate-600 mb-1">
               No events this week
             </h3>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-slate-400">
               Click on any time slot to create an event
             </p>
           </div>

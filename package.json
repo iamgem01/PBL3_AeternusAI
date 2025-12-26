@@ -15,7 +15,8 @@
     "dev:note-service": "cd note-service && mvn spring-boot:run",
     "dev:collab-service": "cd collab-service && mvn spring-boot:run",
     "dev:calendar-service": "cd calendar-service && npm run dev",
-    "dev:all": "concurrently \"npm run dev:user-service\" \"npm run dev:front-end\" \"npm run dev:ai-service\" \"npm run dev:note-service\" \"npm run dev:collab-service\" \"npm run dev:calendar-service\""
+    "dev:notification-service": "cd notification-service && npm run dev",
+    "dev:all": "concurrently \"npm run dev:user-service\" \"npm run dev:front-end\" \"npm run dev:ai-service\" \"npm run dev:note-service\" \"npm run dev:collab-service\" \"npm run dev:calendar-service\" \"npm run dev:notification-service\""
   },
   "devDependencies": {
     "@types/express": "^5.0.5",
@@ -29,8 +30,11 @@
     "@rollup/rollup-win32-x64-msvc": "^4.53.2"
   },
   "dependencies": {
+    "@stomp/stompjs": "^7.2.1",
     "@types/uuid": "^10.0.0",
+    "axios": "^1.13.2",
     "jspdf": "^3.0.3",
+    "node-cron": "^4.2.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "uuid": "^13.0.0"

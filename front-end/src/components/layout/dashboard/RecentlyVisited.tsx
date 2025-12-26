@@ -14,14 +14,12 @@ interface Note {
 }
 
 const gradientPatterns = [
-    "from-blue-400 via-blue-500 to-blue-600",
-    "from-purple-400 via-purple-500 to-purple-600",
-    "from-pink-400 via-pink-500 to-pink-600",
-    "from-indigo-400 via-indigo-500 to-indigo-600",
-    "from-violet-400 via-violet-500 to-violet-600",
-    "from-fuchsia-400 via-fuchsia-500 to-fuchsia-600",
+    "from-purple-100 via-purple-50 to-white",
+    "from-blue-100 via-blue-50 to-white",
+    "from-pink-100 via-pink-50 to-white",
+    "from-indigo-100 via-indigo-50 to-white",
+    "from-slate-100 via-slate-50 to-white",
 ];
-
 export default function RecentlyVisited() {
     const navigate = useNavigate();
     const scrollRef = useRef<HTMLDivElement>(null);
@@ -69,7 +67,7 @@ export default function RecentlyVisited() {
             const date = new Date(dateString);
             const now = new Date();
             const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
-            
+
             if (diffInHours < 1) return 'Just now';
             if (diffInHours < 24) return `${diffInHours}h ago`;
             const diffInDays = Math.floor(diffInHours / 24);
@@ -82,7 +80,7 @@ export default function RecentlyVisited() {
     };
 
     return (
-        <section className="relative">
+        <section className="relative mx-auto px-4 max-w-6xl w-full py-6">
             <div className="flex items-center justify-between mb-5">
                 <div className="flex items-center gap-2">
                     <div className="w-1 h-6 bg-gradient-to-b from-blue-600 to-purple-600 rounded-full" />
@@ -91,7 +89,7 @@ export default function RecentlyVisited() {
                     </h2>
                 </div>
                 {notes.length > 0 && (
-                    <button 
+                    <button
                         onClick={() => navigate('/notes')}
                         className="text-sm font-medium bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent hover:from-blue-700 hover:to-purple-700 transition-all"
                     >
@@ -165,13 +163,13 @@ export default function RecentlyVisited() {
                             <div
                                 key={note.id}
                                 onClick={() => navigate(`/notes/${note.id}`)}
-                                className="group/card min-w-[280px] max-w-[280px] bg-card border border-border hover:border-purple-500/50 rounded-2xl overflow-hidden flex-shrink-0 hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 cursor-pointer"
+                                className="group/card min-w-[240px] max-w-[240px] bg-card border border-border hover:border-purple-500/50 rounded-2xl overflow-hidden flex-shrink-0 hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 cursor-pointer"
                             >
                                 {/* Cover Image / Gradient */}
-                                <div className={`relative h-32 bg-gradient-to-br ${getGradient(index)} overflow-hidden`}>
+                                <div className={`relative h-28 bg-gradient-to-br ${getGradient(index)} overflow-hidden`}>
                                     {note.coverImage ? (
-                                        <img 
-                                            src={note.coverImage} 
+                                        <img
+                                            src={note.coverImage}
                                             alt={note.title}
                                             className="w-full h-full object-cover group-hover/card:scale-110 transition-transform duration-300"
                                         />
@@ -180,10 +178,10 @@ export default function RecentlyVisited() {
                                             <FileText className="w-12 h-12 text-white/80 group-hover/card:scale-110 transition-transform" />
                                         </div>
                                     )}
-                                    
+
                                     {/* Gradient overlay */}
                                     <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
-                                    
+
                                     {/* Important Badge */}
                                     {note.isImportant && (
                                         <div className="absolute top-3 right-3 flex items-center gap-1 px-2.5 py-1 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm rounded-full shadow-lg">
@@ -197,11 +195,11 @@ export default function RecentlyVisited() {
                                     <h3 className="font-semibold text-foreground mb-2 line-clamp-1 group-hover/card:bg-gradient-to-r group-hover/card:from-blue-600 group-hover/card:to-purple-600 group-hover/card:bg-clip-text group-hover/card:text-transparent transition-all">
                                         {note.title || 'Untitled'}
                                     </h3>
-                                    
+
                                     <p className="text-sm text-muted-foreground line-clamp-2 mb-4 min-h-[40px]">
                                         {getDescription(note.content)}
                                     </p>
-                                    
+
                                     <div className="flex items-center justify-between text-xs pt-3 border-t border-border">
                                         <div className="flex items-center gap-1.5 text-muted-foreground">
                                             <Clock className="w-3.5 h-3.5" />

@@ -1,5 +1,7 @@
 import { Calendar, Sparkles } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { EventCard } from './EventCard';
+import { cn } from '@/lib/utils';
 
 interface CalendarEvent {
   id: string;
@@ -19,24 +21,23 @@ interface AgendaViewProps {
 }
 
 const sortEventsByDate = (events: CalendarEvent[]): CalendarEvent[] => {
-  return [...events].sort((a, b) => 
+  return [...events].sort((a, b) =>
     new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
   );
 };
 
 const formatDate = (date: Date): string => {
-  return date.toLocaleDateString('en-US', { 
-    weekday: 'long', 
-    year: 'numeric', 
-    month: 'long', 
-    day: 'numeric' 
+  return date.toLocaleDateString('en-US', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
   });
 };
 
 export const AgendaView = ({ events, onEventClick }: AgendaViewProps) => {
   const sortedEvents = sortEventsByDate(events);
-  
-  // Group events by date
+
   const eventsByDate = sortedEvents.reduce((acc, event) => {
     const dateKey = new Date(event.startDate).toDateString();
     if (!acc[dateKey]) {
@@ -48,16 +49,16 @@ export const AgendaView = ({ events, onEventClick }: AgendaViewProps) => {
 
   if (sortedEvents.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center h-full p-8 text-center bg-gradient-to-br from-blue-50/30 via-purple-50/20 to-pink-50/30">
+      <div className="flex flex-col items-center justify-center h-full p-8 text-center">
         <div className="relative mb-6">
-          <div className="w-24 h-24 rounded-full bg-gradient-to-br from-blue-100 via-purple-100 to-pink-100 flex items-center justify-center">
-            <Calendar size={48} className="text-slate-400" />
+          <div className="w-24 h-24 rounded-full bg-slate-100/50 flex items-center justify-center">
+            <Calendar size={48} className="text-slate-300" />
           </div>
         </div>
-        <h3 className="text-2xl font-serif font-bold text-transparent bg-clip-text bg-gradient-to-r from-slate-800 via-purple-700 to-slate-800 mb-2">
+        <h3 className="text-2xl font-bold text-slate-600 mb-2">
           No events scheduled
         </h3>
-        <p className="text-slate-600 max-w-md font-medium">
+        <p className="text-slate-400 max-w-md font-medium">
           Create your first event to get started organizing your schedule
         </p>
       </div>
@@ -65,60 +66,79 @@ export const AgendaView = ({ events, onEventClick }: AgendaViewProps) => {
   }
 
   return (
-    <div className="h-full overflow-y-auto bg-gradient-to-br from-blue-50/30 via-purple-50/20 to-pink-50/30 relative custom-scrollbar">
-      <div className="relative z-10 max-w-4xl mx-auto p-6 space-y-8">
-        {Object.entries(eventsByDate).map(([dateKey, dateEvents], groupIndex) => {
-          const date = new Date(dateKey);
-          const isToday = date.toDateString() === new Date().toDateString();
-          
-          return (
-            <div 
-              key={dateKey} 
-              className="space-y-4"
-            >
-              {/* Date Header */}
-              <div className={`sticky top-0 z-20 pb-3 border-b transition-all rounded-xl p-4 shadow-md backdrop-blur-xl ${
-                isToday 
-                  ? 'bg-gradient-to-r from-blue-100/80 via-purple-100/70 to-pink-100/80 border-purple-300' 
-                  : 'bg-white/80 border-slate-200'
-              }`}>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className={`text-xl font-serif font-bold ${
-                      isToday 
-                        ? 'text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600' 
-                        : 'text-slate-900'
-                    }`}>
-                      {formatDate(date)}
-                    </h3>
-                    <p className="text-sm text-slate-600 mt-1 font-medium">
-                      {dateEvents.length} {dateEvents.length === 1 ? 'event' : 'events'}
-                    </p>
-                  </div>
-                  {isToday && (
-                    <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 text-white text-sm font-semibold shadow-lg">
-                      <Sparkles size={14} />
-                      Today
-                    </div>
-                  )}
-                </div>
-              </div>
+      <div className="h-full overflow-y-auto px-6 py-10 custom-scrollbar">
+          <div className="max-w-4xl mx-auto space-y-16">
+              {Object.entries(eventsByDate).map(([dateKey, dateEvents], groupIndex) => {
+                  const date = new Date(dateKey);
+                  const isToday = date.toDateString() === new Date().toDateString();
 
-              {/* Events List */}
-              <div className="space-y-4">
-                {dateEvents.map((event) => (
-                  <div key={event.id}>
-                    <EventCard
-                      event={event}
-                      onClick={() => onEventClick(event.id)}
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-          );
-        })}
+                  return (
+                      <motion.div
+                          key={dateKey}
+                          initial={{ opacity: 0, y: 30 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: groupIndex * 0.1, duration: 0.8 }}
+                          className="space-y-8"
+                      >
+                          <div className="sticky top-0 z-20 py-2">
+                              <div className={cn(
+                                  "flex items-center justify-between p-6 rounded-[2rem] border shadow-sm backdrop-blur-lg transition-all",
+                                  isToday
+                                      ? 'bg-white/70 border-purple-100/50'
+                                      : 'bg-white/50 border-slate-100/50'
+                              )}>
+                                  <div className="flex items-center gap-5">
+                                      <div className={cn(
+                                          "w-14 h-14 rounded-2xl flex items-center justify-center font-['Inter'] font-black text-xl transition-all",
+                                          isToday ? "bg-purple-500/80 text-white shadow-md shadow-purple-200/30" : "bg-slate-100/60 text-slate-500"
+                                      )}>
+                                          {date.getDate()}
+                                      </div>
+                                      <div className="space-y-0.5">
+                                          <h3 className={cn(
+                                              "text-xl font-bold tracking-tight leading-none",
+                                              isToday ? 'text-slate-800' : 'text-slate-600'
+                                          )}>
+                                              {formatDate(date)}
+                                          </h3>
+                                          {isToday && (
+                                              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-purple-500/70">Scheduled for today</p>
+                                          )}
+                                      </div>
+                                  </div>
+
+                                  <div className="flex items-center gap-4">
+                                      <div className="hidden md:flex flex-col items-end">
+                      <span className="text-xs font-bold text-slate-400/70 uppercase tracking-widest leading-none">
+                        {dateEvents.length} {dateEvents.length === 1 ? 'Engagement' : 'Engagements'}
+                      </span>
+                                      </div>
+                                      {isToday && (
+                                          <div className="w-10 h-10 rounded-full bg-purple-50/70 flex items-center justify-center text-purple-400 shadow-sm">
+                                              <Sparkles size={18} className="animate-pulse" />
+                                          </div>
+                                      )}
+                                  </div>
+                              </div>
+                          </div>
+
+                          {/* Grouped Events List */}
+                          <div className="grid gap-5 pl-4 md:pl-10 relative">
+                              {/* Visual Timeline Link */}
+                              <div className="absolute left-0 top-0 bottom-0 w-[1px] bg-gradient-to-b from-slate-200/50 via-slate-200/20 to-transparent rounded-full" />
+
+                              {dateEvents.map((event) => (
+                                  <EventCard
+                                      key={event.id}
+                                      event={event}
+                                      onClick={() => onEventClick(event.id)}
+                                  />
+                              ))}
+                          </div>
+                      </motion.div>
+                  );
+              })}
+          </div>
       </div>
-    </div>
   );
 };

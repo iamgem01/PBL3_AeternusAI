@@ -18,7 +18,6 @@ public class YjsWebSocketConfig implements WebSocketConfigurer {
 
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
-        // ✅ FIX: Thêm Vite port (5173) và các variants
         registry.addHandler(yjsWebSocketHandler, "/yjs-ws")
                 .setAllowedOrigins(
                     "http://localhost:3000",      // React CRA default

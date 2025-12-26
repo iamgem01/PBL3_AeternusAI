@@ -1,8 +1,9 @@
-import { Client } from '@stomp/stompjs';
-import type { IMessage } from '@stomp/stompjs';
-import SockJS from 'sockjs-client';
+import { Client } from "@stomp/stompjs";
 
-const BASE_URL = import.meta.env.VITE_COLLAB_SERVICE_URL || 'http://localhost:8083';
+import SockJS from "sockjs-client";
+
+const BASE_URL =
+    import.meta.env.VITE_COLLAB_SERVICE_URL || "http://localhost:8083";
 const BROKER_URL = `${BASE_URL}/ws-collab`;
 
 export interface NoteUpdateMessage {
@@ -11,7 +12,7 @@ export interface NoteUpdateMessage {
     senderId: string;
     senderEmail: string;
     senderName: string;
-    type: 'EDIT' | 'CURSOR';
+    type: "EDIT" | "CURSOR";
     timestamp: number;
 }
 
@@ -20,7 +21,7 @@ export interface UserJoinMessage {
     email: string;
     name: string;
     color: string;
-    type: 'JOIN' | 'LEAVE';
+    type: "JOIN" | "LEAVE";
     timestamp: number;
 }
 
@@ -37,7 +38,7 @@ export interface PresenceMessage {
     userId: string;
     email: string;
     name: string;
-    status: 'ONLINE' | 'AWAY' | 'OFFLINE';
+    status: "ONLINE" | "AWAY" | "OFFLINE";
     lastSeen: number;
     timestamp: number;
 }
@@ -68,16 +69,17 @@ class CollabSocketService {
     private onMessageCallback: (message: NoteUpdateMessage) => void = () => {};
     private onUserJoinCallback: (message: UserJoinMessage) => void = () => {};
     private onUserLeaveCallback: (message: UserJoinMessage) => void = () => {};
-    private onCursorUpdateCallback: (message: CursorUpdateMessage) => void = () => {};
+    private onCursorUpdateCallback: (message: CursorUpdateMessage) => void =
+        () => {};
     private onPresenceCallback: (message: PresenceMessage) => void = () => {};
     private onTypingCallback: (message: TypingMessage) => void = () => {};
     private onSelectionCallback: (message: SelectionMessage) => void = () => {};
-    
-    private heartbeatInterval: number| null = null;
+
+    private heartbeatInterval: number | null = null;
     private typingTimeout: number | null = null;
 
     connect(
-        noteId: string, 
+        noteId: string,
         onMessageReceived: (msg: NoteUpdateMessage) => void,
         onUserJoin?: (msg: UserJoinMessage) => void,
         onUserLeave?: (msg: UserJoinMessage) => void,
@@ -98,26 +100,26 @@ class CollabSocketService {
         this.client = new Client({
             webSocketFactory: () => new SockJS(BROKER_URL),
             connectHeaders: {},
-            debug: (str) => console.log('STOMP:', str),
+            debug: (str) => console.log("STOMP:", str),
             reconnectDelay: 5000,
             heartbeatIncoming: 4000,
             heartbeatOutgoing: 4000,
         });
 
         this.client.onConnect = (frame) => {
-            console.log('Connected to WebSocket:', frame);
+            console.log("Connected to WebSocket:", frame);
 
             // Subscribe to all topics
             this.subscribeToTopics(noteId);
-            
+
             // Start heartbeat for presence
             this.startHeartbeat(noteId);
-            
+
             if (onConnected) onConnected();
         };
 
         this.client.onStompError = (frame) => {
-            console.error('STOMP error:', frame);
+            console.error("STOMP error:", frame);
         };
 
         this.client.activate();
@@ -134,9 +136,9 @@ class CollabSocketService {
 
         this.client.subscribe(`/topic/note/${noteId}/users`, (message) => {
             const data = JSON.parse(message.body);
-            if (data.type === 'JOIN') {
+            if (data.type === "JOIN") {
                 this.onUserJoinCallback(data);
-            } else if (data.type === 'LEAVE') {
+            } else if (data.type === "LEAVE") {
                 this.onUserLeaveCallback(data);
             }
         });
@@ -166,14 +168,20 @@ class CollabSocketService {
     private startHeartbeat(noteId: string) {
         // Send presence update every 30 seconds
         this.heartbeatInterval = setInterval(() => {
-            this.sendPresenceUpdate(noteId, 'ONLINE');
+            this.sendPresenceUpdate(noteId, "ONLINE");
         }, 30000);
     }
 
     /**
      * Send note content update
      */
-    sendNoteUpdate(noteId: string, content: string, senderId: string, senderEmail: string, senderName: string) {
+    sendNoteUpdate(
+        noteId: string,
+        content: string,
+        senderId: string,
+        senderEmail: string,
+        senderName: string
+    ) {
         if (this.client && this.client.connected) {
             const payload: NoteUpdateMessage = {
                 noteId,
@@ -181,18 +189,18 @@ class CollabSocketService {
                 senderId,
                 senderEmail,
                 senderName,
-                type: 'EDIT',
-                timestamp: Date.now()
+                type: "EDIT",
+                timestamp: Date.now(),
             };
-            
+
             this.client.publish({
                 destination: `/app/ws/note.edit/${noteId}`, // Thêm /ws prefix
                 body: JSON.stringify(payload),
             });
 
-            console.log('📤 Note update sent');
+            console.log("📤 Note update sent");
         } else {
-            console.warn('⚠️ Cannot send message: WebSocket is not connected');
+            console.warn("⚠️ Cannot send message: WebSocket is not connected");
         }
     }
 
@@ -205,19 +213,19 @@ class CollabSocketService {
                 userId,
                 email,
                 name,
-                color: '', // Will be assigned by server
-                type: 'JOIN',
-                timestamp: Date.now()
+                color: "", // Will be assigned by server
+                type: "JOIN",
+                timestamp: Date.now(),
             };
-            
+
             this.client.publish({
                 destination: `/app/ws/note.join/${noteId}`, // Thêm /ws prefix
                 body: JSON.stringify(payload),
             });
 
-            console.log('📤 User join event sent');
+            console.log("📤 User join event sent");
         } else {
-            console.warn('⚠️ Cannot send join: WebSocket is not connected');
+            console.warn("⚠️ Cannot send join: WebSocket is not connected");
         }
     }
 
@@ -228,53 +236,59 @@ class CollabSocketService {
         if (this.client && this.client.connected) {
             const payload: UserJoinMessage = {
                 userId,
-                email: '',
-                name: '',
-                color: '',
-                type: 'LEAVE',
-                timestamp: Date.now()
+                email: "",
+                name: "",
+                color: "",
+                type: "LEAVE",
+                timestamp: Date.now(),
             };
-            
+
             this.client.publish({
                 destination: `/app/ws/note.leave/${noteId}`, // Thêm /ws prefix
                 body: JSON.stringify(payload),
             });
 
-            console.log('📤 User leave event sent');
+            console.log("📤 User leave event sent");
         } else {
-            console.warn('⚠️ Cannot send leave: WebSocket is not connected');
+            console.warn("⚠️ Cannot send leave: WebSocket is not connected");
         }
     }
 
     /**
      * Send cursor position update
      */
-    sendCursorUpdate(noteId: string, userId: string, email: string, name: string, position: number) {
-  if (this.client && this.client.connected) {
-    // ✅ FIXED: Validate data trước khi gửi
-    if (position === undefined || position === null || position < 0) {
-      console.warn('⚠️ Invalid cursor position, not sending:', position);
-      return;
+    sendCursorUpdate(
+        noteId: string,
+        userId: string,
+        email: string,
+        name: string,
+        position: number
+    ) {
+        if (this.client && this.client.connected) {
+            // ✅ FIXED: Validate data trước khi gửi
+            if (position === undefined || position === null || position < 0) {
+                console.warn("⚠️ Invalid cursor position, not sending:", position);
+                return;
+            }
+
+            const payload: CursorUpdateMessage = {
+                userId: userId || "unknown",
+                email: email || "unknown@example.com",
+                name: name || "Unknown",
+                position: Math.max(0, position),
+                color: this.getUserColor(),
+                timestamp: Date.now(),
+            };
+
+            this.client.publish({
+                destination: `/app/ws/note.cursor/${noteId}`,
+                body: JSON.stringify(payload),
+            });
+        }
     }
 
-    const payload: CursorUpdateMessage = {
-      userId: userId || 'unknown',
-      email: email || 'unknown@example.com',
-      name: name || 'Unknown',
-      position: Math.max(0, position),
-      color: this.getUserColor(),
-      timestamp: Date.now()
-    };
-    
-    this.client.publish({
-      destination: `/app/ws/note.cursor/${noteId}`,
-      body: JSON.stringify(payload),
-    });
-  }
-}
-
     // Public methods for presence features
-    sendPresenceUpdate(noteId: string, status: 'ONLINE' | 'AWAY' | 'OFFLINE') {
+    sendPresenceUpdate(noteId: string, status: "ONLINE" | "AWAY" | "OFFLINE") {
         if (!this.client || !this.client.connected) return;
 
         const presenceMessage = {
@@ -283,12 +297,12 @@ class CollabSocketService {
             name: this.getCurrentUserName(),
             status: status,
             lastSeen: Date.now(),
-            timestamp: Date.now()
+            timestamp: Date.now(),
         };
 
         this.client.publish({
             destination: `/app/ws/note.presence/${noteId}`,
-            body: JSON.stringify(presenceMessage)
+            body: JSON.stringify(presenceMessage),
         });
     }
 
@@ -300,60 +314,67 @@ class CollabSocketService {
             email: this.getCurrentUserEmail(),
             name: this.getCurrentUserName(),
             isTyping: isTyping,
-            timestamp: Date.now()
+            timestamp: Date.now(),
         };
 
         this.client.publish({
             destination: `/app/ws/note.typing/${noteId}`,
-            body: JSON.stringify(typingMessage)
+            body: JSON.stringify(typingMessage),
         });
     }
 
-    sendSelectionUpdate(noteId: string, selection: { start: number; end: number; text?: string }) {
-  if (!this.client || !this.client.connected) return;
+    sendSelectionUpdate(
+        noteId: string,
+        selection: { start: number; end: number; text?: string }
+    ) {
+        if (!this.client || !this.client.connected) return;
 
-  // ✅ FIXED: Validate selection data
-  if (!selection || selection.start === undefined || selection.end === undefined) {
-    console.warn('⚠️ Invalid selection data, not sending:', selection);
-    return;
-  }
+        // ✅ FIXED: Validate selection data
+        if (
+            !selection ||
+            selection.start === undefined ||
+            selection.end === undefined
+        ) {
+            console.warn("⚠️ Invalid selection data, not sending:", selection);
+            return;
+        }
 
-  const start = Math.max(0, selection.start);
-  const end = Math.max(0, selection.end);
-  
-  if (start >= end) {
-    console.warn('⚠️ Invalid selection range, not sending:', { start, end });
-    return;
-  }
+        const start = Math.max(0, selection.start);
+        const end = Math.max(0, selection.end);
 
-  const selectionMessage = {
-    userId: this.getCurrentUserId(),
-    email: this.getCurrentUserEmail(),
-    name: this.getCurrentUserName(),
-    selection: {
-      start: start,
-      end: end,
-      text: selection.text || '',
-    },
-    color: this.getUserColor(),
-    timestamp: Date.now()
-  };
+        if (start >= end) {
+            console.warn("⚠️ Invalid selection range, not sending:", { start, end });
+            return;
+        }
 
-  this.client.publish({
-    destination: `/app/ws/note.selection/${noteId}`,
-    body: JSON.stringify(selectionMessage)
-  });
-}
+        const selectionMessage = {
+            userId: this.getCurrentUserId(),
+            email: this.getCurrentUserEmail(),
+            name: this.getCurrentUserName(),
+            selection: {
+                start: start,
+                end: end,
+                text: selection.text || "",
+            },
+            color: this.getUserColor(),
+            timestamp: Date.now(),
+        };
+
+        this.client.publish({
+            destination: `/app/ws/note.selection/${noteId}`,
+            body: JSON.stringify(selectionMessage),
+        });
+    }
 
     // Debounced typing indicator
     startTyping(noteId: string) {
         this.sendTypingIndicator(noteId, true);
-        
+
         // Clear existing timeout
         if (this.typingTimeout) {
             clearTimeout(this.typingTimeout);
         }
-        
+
         // Stop typing after 1 second of inactivity
         this.typingTimeout = setTimeout(() => {
             this.sendTypingIndicator(noteId, false);
@@ -384,25 +405,36 @@ class CollabSocketService {
 
     // Helper methods (implement these based on your auth system)
     private getCurrentUserId(): string {
-        const user = localStorage.getItem('user');
-        return user ? JSON.parse(user).id : 'anonymous';
+        const user = localStorage.getItem("user");
+        return user ? JSON.parse(user).id : "anonymous";
     }
 
     private getCurrentUserEmail(): string {
-        const user = localStorage.getItem('user');
-        return user ? JSON.parse(user).email : 'anonymous@example.com';
+        const user = localStorage.getItem("user");
+        return user ? JSON.parse(user).email : "anonymous@example.com";
     }
 
     private getCurrentUserName(): string {
-        const user = localStorage.getItem('user');
-        return user ? JSON.parse(user).name : 'Anonymous';
+        const user = localStorage.getItem("user");
+        return user ? JSON.parse(user).name : "Anonymous";
     }
 
     private getUserColor(): string {
         // Generate or retrieve user color
-        const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FECA57', '#FF9FF3', '#54A0FF', '#5F27CD'];
+        const colors = [
+            "#FF6B6B",
+            "#4ECDC4",
+            "#45B7D1",
+            "#96CEB4",
+            "#FECA57",
+            "#FF9FF3",
+            "#54A0FF",
+            "#5F27CD",
+        ];
         const userId = this.getCurrentUserId();
-        const index = userId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) % colors.length;
+        const index =
+            userId.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0) %
+            colors.length;
         return colors[index];
     }
 }

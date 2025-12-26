@@ -34,7 +34,6 @@ const AdminPage: React.FC = () => {
   
   const [activeTab, setActiveTab] = React.useState('overview');
 
-  // Mock data for admin dashboard
   const systemStats = {
     storage: { used: 247, total: 500, unit: 'GB' },
     dailyVisitors: 1847,

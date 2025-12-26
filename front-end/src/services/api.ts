@@ -258,14 +258,28 @@ export const apiService = {
         body: formData,
         credentials: 'include',
       });
+        if (!response.ok) { // Handles HTTP status codes outside the 200-299 range
+            let errorData;
+            try {
+                // Attempt to parse JSON even on non-2xx responses, as some APIs send error details in JSON
+                errorData = await response.json();
+                console.error('Server responded with an error:', errorData);
+            } catch (e) {
+                // If parsing fails (e.g., server returned HTML for 500), log the raw text
+                const errorText = await response.text();
+                console.error(`Server responded with status ${response.status} but no valid JSON:`, errorText);
+            }
+            throw new ApiError(errorData?.message || `Server error: ${response.statusText}`, response.status);
+        }
 
-      let data;
-      try {
-        data = await response.json();
-      } catch (parseError) {
-        console.error('❌ Failed to parse response:', parseError);
-        throw new ApiError("Server trả về dữ liệu không hợp lệ", response.status);
-      }
+        let data;
+        try {
+            data = await response.json();
+        } catch (parseError) {
+            console.error('❌ Failed to parse response from successful request:', parseError);
+            throw new ApiError("Server trả về dữ liệu không hợp lệ", response.status);
+        }
+
 
       if (!response.ok) {
         console.error('❌ Server error response:', data);
@@ -292,9 +306,10 @@ export const apiService = {
     }
   },
 
-  async getSessionData(sessionId: string): Promise<SessionDataResponse> {
+  async getSessionData(sessionId: string, includeMessages: boolean = false, messagesLimit: number = 100): Promise<SessionDataResponse & { messages?: any[] }> {
     try {
-      const response = await fetch(`${API_BASE_URL}/chat/session/${sessionId}`, {
+      const qs = includeMessages ? `?includeMessages=true&messagesLimit=${messagesLimit}` : '';
+      const response = await fetch(`${API_BASE_URL}/chat/session/${sessionId}${qs}`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -324,6 +339,41 @@ export const apiService = {
         throw error;
       }
       throw new ApiError("Không thể lấy thông tin session");
+    }
+  },
+
+  async getUserSessions(userId: string): Promise<{ status: string; data: any[] }> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/chat/sessions?userId=${encodeURIComponent(userId)}`, {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+      });
+      const data = await response.json();
+      if (!response.ok) throw new ApiError(data.message || 'Không thể lấy sessions', response.status);
+      return data;
+    } catch (error) {
+      console.error('❌ Failed to get user sessions:', error);
+      if (error instanceof ApiError) throw error;
+      throw new ApiError('Không thể lấy sessions');
+    }
+  },
+
+  async backfillSession(sessionId: string, userId?: string): Promise<{ status: string; data: any }> {
+    try {
+      const q = userId ? `?userId=${encodeURIComponent(userId)}` : '';
+      const response = await fetch(`${API_BASE_URL}/chat/session/${sessionId}/backfill${q}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+      });
+      const data = await response.json();
+      if (!response.ok) throw new ApiError(data.message || 'Không thể backfill session', response.status);
+      return data;
+    } catch (error) {
+      console.error('❌ Failed to backfill session:', error);
+      if (error instanceof ApiError) throw error;
+      throw new ApiError('Không thể backfill session');
     }
   },
 

@@ -91,8 +91,8 @@
 /* Tạo class custom glow animation */
 .glow-border {
     animation: glowPulse 3s ease-in-out infinite;
-    border-color: rgba(139, 92, 246, 0.5) !important;
-    box-shadow: 0 0 8px 2px rgba(139, 92, 246, 0.4);
+    border-color: rgba(139, 92, 246, 0.2) !important;
+    box-shadow: 0 0 2px 1px rgba(139, 92, 246, 0.4);
 }
 .button-hover-effect:hover, .button-hover-effect:focus {
     background-color: #111827;
@@ -153,7 +153,6 @@
     }
 }
 
-/* Scrollbar nhỏ, ẩn khi không hover */
 ::-webkit-scrollbar {
     height: 6px;
 }

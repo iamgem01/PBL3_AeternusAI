@@ -1,5 +1,9 @@
-import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from '@google/generative-ai';
-import dotenv from 'dotenv';
+import {
+    GoogleGenerativeAI,
+    HarmCategory,
+    HarmBlockThreshold,
+} from "@google/generative-ai";
+import dotenv from "dotenv";
 
 dotenv.config();
 
@@ -10,42 +14,55 @@ interface ModelConfig {
 }
 
 export interface UserPreferences {
-    tone?: 'formal' | 'casual' | 'friendly' | 'professional' | 'witty';
-    responseLength?: 'concise' | 'detailed' | 'comprehensive';
+    tone?: "formal" | "casual" | "friendly" | "professional" | "witty";
+    responseLength?: "concise" | "detailed" | "comprehensive";
     language?: string;
-    expertise?: 'beginner' | 'intermediate' | 'expert';
+    expertise?: "beginner" | "intermediate" | "expert";
 }
 
 export interface FileData {
     mimeType: string;
     data: Buffer | Uint8Array;
     fileName?: string;
+    extractedText?: string; // optional text extracted from the file (PDF/DOCX/TXT or OCR)
 }
 
 // --- HELPER FUNCTIONS ---
 function getApiKeys(): string[] {
     const keys: string[] = [];
     if (process.env.GEMINI_API_KEY) keys.push(process.env.GEMINI_API_KEY);
-    
+
     let index = 1;
     while (process.env[`GEMINI_API_KEY_${index}`]) {
         keys.push(process.env[`GEMINI_API_KEY_${index}`]!);
         index++;
     }
 
-    if (keys.length === 0) throw new Error('❌ CRITICAL: Không tìm thấy GEMINI_API_KEY trong .env');
+    if (keys.length === 0)
+        throw new Error("❌ CRITICAL: Không tìm thấy GEMINI_API_KEY trong .env");
     return keys;
 }
 
 function createModelConfigs(defaultModel: string): ModelConfig[] {
     const apiKeys = getApiKeys();
-    return apiKeys.map(apiKey => ({ apiKey, modelName: defaultModel }));
+    return apiKeys.map((apiKey) => ({ apiKey, modelName: defaultModel }));
 }
 
 function isQuotaError(error: any): boolean {
-    const msg = error?.message?.toLowerCase() || '';
+    const msg = error?.message?.toLowerCase() || "";
     const status = error?.status || error?.code;
-    return msg.includes('quota') || msg.includes('429') || status === 429 || msg.includes('resource exhausted');
+    return (
+        msg.includes("quota") ||
+        msg.includes("429") ||
+        status === 429 ||
+        msg.includes("resource exhausted")
+    );
+}
+
+// Small helper to safely truncate previews
+function truncate(s: string, n: number) {
+    if (!s) return "";
+    return s.length > n ? s.substring(0, n) + '...' : s;
 }
 
 // --- MAIN SERVICE CLASS ---
@@ -54,16 +71,22 @@ export class GeminiService {
     private currentConfigIndex: number = 0;
     private failedConfigs: Set<number> = new Set();
     private lastResetTime: number = Date.now();
-    
-    // Chiến lược Model (Dual-Core)
-    private readonly fastModel = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
-    private readonly smartModel = process.env.GEMINI_MODEL_SMART || 'gemini-1.5-pro';
+
+    // Chiến lược Model (Dual-Core) - Gemini 2.0 experimental
+    private readonly fastModel =
+        process.env.GEMINI_MODEL || "gemini-2.0-flash-exp";
+    private readonly smartModel =
+        process.env.GEMINI_MODEL_SMART || "gemini-1.5-pro";
 
     constructor() {
         // Khởi tạo config ban đầu
         this.modelConfigs = createModelConfigs(this.fastModel);
-        console.log(`✨ Gemini Service Ultimate Ready | Keys: ${this.modelConfigs.length}`);
-        console.log(`🚀 Fast Core: ${this.fastModel} | 🧠 Smart Core: ${this.smartModel}`);
+        console.log(
+            `✨ Gemini Service Ultimate Ready | Keys: ${this.modelConfigs.length}`
+        );
+        console.log(
+            `🚀 Fast Core: ${this.fastModel} | 🧠 Smart Core: ${this.smartModel}`
+        );
     }
 
     // --- 1. INTELLIGENT LOAD BALANCING SYSTEM ---
@@ -71,20 +94,26 @@ export class GeminiService {
     private getCurrentModel(targetModelName: string) {
         const config = this.modelConfigs[this.currentConfigIndex];
         const genAI = new GoogleGenerativeAI(config.apiKey);
-        
-        return genAI.getGenerativeModel({ 
+
+        return genAI.getGenerativeModel({
             model: targetModelName,
             safetySettings: [
-                { category: HarmCategory.HARM_CATEGORY_HARASSMENT, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
-                { category: HarmCategory.HARM_CATEGORY_HATE_SPEECH, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
+                {
+                    category: HarmCategory.HARM_CATEGORY_HARASSMENT,
+                    threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
+                },
+                {
+                    category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+                    threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
+                },
             ],
             generationConfig: {
                 // Cấu hình sinh lời thoại tự nhiên hơn
-                temperature: targetModelName.includes('flash') ? 0.7 : 0.4, // Flash sáng tạo hơn, Pro chính xác hơn
+                temperature: targetModelName.includes("flash") ? 0.7 : 0.4, // Flash sáng tạo hơn, Pro chính xác hơn
                 topP: 0.95,
                 topK: 40,
                 maxOutputTokens: 8192, // Tăng token để trả lời dài
-            }
+            },
         });
     }
 
@@ -93,10 +122,12 @@ export class GeminiService {
         operationName: string,
         targetModel: string
     ): Promise<T> {
-        const maxAttempts = this.modelConfigs.length * 2;
-        
-        // Reset danh sách lỗi mỗi 5 phút
-        if (Date.now() - this.lastResetTime > 5 * 60 * 1000) {
+        const maxAttempts = this.modelConfigs.length + 2; // Giảm retry: chỉ thử mỗi key 1 lần + 2 lần retry
+        let allKeysExhaustedCount = 0;
+
+        // Reset danh sách lỗi mỗi 1 phút
+        if (Date.now() - this.lastResetTime > 60 * 1000) {
+            console.log("🔄 Resetting failed configs after 1 minute cooldown");
             this.failedConfigs.clear();
             this.lastResetTime = Date.now();
         }
@@ -104,36 +135,67 @@ export class GeminiService {
         for (let attempt = 0; attempt < maxAttempts; attempt++) {
             try {
                 // Bỏ qua các key đã fail
-                while (this.failedConfigs.has(this.currentConfigIndex) && this.failedConfigs.size < this.modelConfigs.length) {
-                    this.currentConfigIndex = (this.currentConfigIndex + 1) % this.modelConfigs.length;
+                while (
+                    this.failedConfigs.has(this.currentConfigIndex) &&
+                    this.failedConfigs.size < this.modelConfigs.length
+                    ) {
+                    this.currentConfigIndex =
+                        (this.currentConfigIndex + 1) % this.modelConfigs.length;
                 }
 
                 const model = this.getCurrentModel(targetModel);
-                return await operation(model);
+                console.log(
+                    `🔑 Using API Key #${this.currentConfigIndex} for [${operationName}]`
+                );
 
+                const result = await operation(model);
+                // Success! Reset on success
+                return result;
             } catch (error: any) {
                 if (isQuotaError(error)) {
-                    console.warn(`⚠ Quota Exceeded [${operationName}] Key #${this.currentConfigIndex}. Switching...`);
+                    console.warn(
+                        `⚠️ Quota Exceeded [${operationName}] Key #${
+                            this.currentConfigIndex
+                        } (Attempt ${attempt + 1}/${maxAttempts})`
+                    );
                     this.failedConfigs.add(this.currentConfigIndex);
-                    this.currentConfigIndex = (this.currentConfigIndex + 1) % this.modelConfigs.length;
-                    
+                    this.currentConfigIndex =
+                        (this.currentConfigIndex + 1) % this.modelConfigs.length;
+
                     if (this.failedConfigs.size >= this.modelConfigs.length) {
-                        console.log('⏳ All keys exhausted. Waiting 3s...');
-                        await new Promise(r => setTimeout(r, 3000));
-                        this.failedConfigs.clear(); 
+                        // Tất cả Gemini keys đã hết quota → Throw ngay để fallback sang Groq
+                        console.warn(
+                            `⚠️ All ${this.modelConfigs.length} Gemini API keys exhausted. Triggering fallback...`
+                        );
+                        throw new Error(
+                            `All Gemini API keys are rate limited. Please use alternative service.`
+                        );
                     }
                 } else {
-                    console.error(`❌ Fatal Error in [${operationName}]:`, error);
+                    console.error(
+                        `❌ Fatal Error in [${operationName}]:`,
+                        error?.message || error
+                    );
                     throw error;
                 }
             }
         }
-        throw new Error(`Service Unavailable: Hệ thống đang quá tải, vui lòng thử lại sau.`);
+
+        console.error(
+            `❌ Max retry attempts (${maxAttempts}) exceeded. All API keys are rate limited.`
+        );
+        throw new Error(
+            `Service Unavailable: Tất cả API keys đang bị giới hạn rate limit. Vui lòng thử lại sau 1 phút hoặc thêm API keys.`
+        );
     }
 
     // --- 2. PROMPT ENGINEERING SYSTEM (THE CORE MAGIC) ---
 
-    private buildSystemInstruction(role: string, coreTask: string, pref?: UserPreferences): string {
+    private buildSystemInstruction(
+        role: string,
+        coreTask: string,
+        pref?: UserPreferences
+    ): string {
         // 1. Thiết lập Persona (Nhập vai)
         let instruction = `${role}\n\n`;
         instruction += `NHIỆM VỤ CỐT LÕI: ${coreTask}\n\n`;
@@ -161,17 +223,20 @@ export class GeminiService {
             instruction += `CẤU HÌNH PHẢN HỒI THEO YÊU CẦU USER:\n`;
             if (pref.tone) {
                 const tones = {
-                    formal: 'Trang trọng, lịch sự, dùng kính ngữ.',
-                    casual: 'Thân thiện, gần gũi, tự nhiên như bạn bè.',
-                    friendly: 'Thân thiện, ấm áp, dễ gần, tạo cảm giác thoải mái.',
-                    professional: 'Chuyên nghiệp, súc tích, đi thẳng vào vấn đề.',
-                    witty: 'Hài hước, thông minh, dí dỏm.'
+                    formal: "Trang trọng, lịch sự, dùng kính ngữ.",
+                    casual: "Thân thiện, gần gũi, tự nhiên như bạn bè.",
+                    friendly: "Thân thiện, ấm áp, dễ gần, tạo cảm giác thoải mái.",
+                    professional: "Chuyên nghiệp, súc tích, đi thẳng vào vấn đề.",
+                    witty: "Hài hước, thông minh, dí dỏm.",
                 };
                 instruction += `- Tone giọng: ${tones[pref.tone] || pref.tone}.\n`;
             }
-            if (pref.responseLength) instruction += `- Độ dài phản hồi: ${pref.responseLength}.\n`;
-            if (pref.expertise) instruction += `- Trình độ người đọc mục tiêu: ${pref.expertise}.\n`;
-            if (pref.language) instruction += `- Ngôn ngữ trả lời: ${pref.language} (Ưu tiên Tiếng Việt nếu không chỉ định).\n`;
+            if (pref.responseLength)
+                instruction += `- Độ dài phản hồi: ${pref.responseLength}.\n`;
+            if (pref.expertise)
+                instruction += `- Trình độ người đọc mục tiêu: ${pref.expertise}.\n`;
+            if (pref.language)
+                instruction += `- Ngôn ngữ trả lời: ${pref.language} (Ưu tiên Tiếng Việt nếu không chỉ định).\n`;
         } else {
             instruction += `- Ngôn ngữ trả lời: Tiếng Việt.\n`;
         }
@@ -182,48 +247,72 @@ export class GeminiService {
     // --- 3. ADVANCED API METHODS ---
 
     // ➤ CHAT: Tốc độ cao (Fast Model)
-    async chat(message: string, context?: string, files?: FileData[], pref?: UserPreferences): Promise<string> {
+    async chat(
+        message: string,
+        context?: string,
+        files?: FileData[],
+        pref?: UserPreferences
+    ): Promise<string> {
         const role = `Bạn là một Trợ lý AI Thông minh, Tận tâm và Hiệu quả.`;
         const task = `Hỗ trợ người dùng giải quyết vấn đề, trả lời câu hỏi hoặc phân tích dữ liệu đầu vào.`;
         const instruction = this.buildSystemInstruction(role, task, pref);
 
         // Context Injection Technique
         let prompt = `YÊU CẦU CỦA TÔI:\n"${message}"\n\n`;
-        
+
         if (context) {
-            prompt = `THÔNG TIN BỐI CẢNH (CONTEXT - ƯU TIÊN SỬ DỤNG):\n"""\n${context}\n"""\n\n` + prompt;
-        }
-        
-        if (files && files.length > 0) {
-            const fileNames = files.map(f => f.fileName).join(', ');
-            prompt = `(Tôi có gửi kèm ${files.length} file: ${fileNames}. Hãy phân tích kỹ nội dung của chúng)\n\n` + prompt;
+            prompt =
+                `THÔNG TIN BỐI CẢNH (CONTEXT - ƯU TIÊN SỬ DỤNG):\n"""\n${context}\n"""\n\n` +
+                prompt;
         }
 
-        return this.tryWithFallback(async (model) => {
-            const parts: any[] = [{ text: prompt }];
-            
-            // Xử lý Multimodal (Ảnh/PDF)
-            if (files) {
-                files.forEach(file => {
-                    parts.push({
-                        inlineData: {
-                            data: Buffer.from(file.data).toString('base64'),
-                            mimeType: file.mimeType
-                        }
-                    });
-                });
+        if (files && files.length > 0) {
+            const fileNames = files.map((f) => f.fileName).join(", ");
+
+            // Include brief extracted text previews for files when available
+            let fileSummaries = `(Tôi có gửi kèm ${files.length} file: ${fileNames}. Hãy phân tích kỹ nội dung của chúng)`;
+            for (const f of files) {
+                if (f.extractedText && f.extractedText.trim().length > 0) {
+                    fileSummaries += `\n\n---\nFile: ${f.fileName}\nPreview:\n${truncate(f.extractedText, 1500)}\n---`;
+                }
             }
 
-            const result = await model.generateContent({
-                contents: [{ role: 'user', parts }],
-                systemInstruction: instruction,
-            });
-            return result.response.text();
-        }, 'chat', this.fastModel);
+            prompt = fileSummaries + "\n\n" + prompt;
+        }
+
+        return this.tryWithFallback(
+            async (model) => {
+                const parts: any[] = [{ text: prompt }];
+
+                // Xử lý Multimodal (Ảnh/PDF) - vẫn gửi inline binary parts, AI có thêm extractedText in prompt
+                if (files) {
+                    files.forEach((file) => {
+                        parts.push({
+                            inlineData: {
+                                data: Buffer.from(file.data).toString("base64"),
+                                mimeType: file.mimeType,
+                            },
+                        });
+                    });
+                }
+
+                const result = await model.generateContent({
+                    contents: [{ role: "user", parts }],
+                    systemInstruction: instruction,
+                });
+                return result.response.text();
+            },
+            "chat",
+            this.fastModel
+        );
     }
 
     // ➤ SUMMARIZE: Phân tích sâu (Smart Model)
-    async summarize(text: string, maxLength: number = 300, pref?: UserPreferences): Promise<string> {
+    async summarize(
+        text: string,
+        maxLength: number = 300,
+        pref?: UserPreferences
+    ): Promise<string> {
         const role = `Bạn là Chuyên gia Phân tích Dữ liệu và Tổng hợp Thông tin cấp cao.`;
         const task = `Đọc hiểu sâu văn bản, lọc bỏ nhiễu và trích xuất những thông tin giá trị nhất.`;
         const instruction = this.buildSystemInstruction(role, task, pref);
@@ -248,13 +337,17 @@ export class GeminiService {
         4. **Kết luận/Ý nghĩa**: Thông điệp chính của văn bản là gì?
         `;
 
-        return this.tryWithFallback(async (model) => {
-            const result = await model.generateContent({
-                contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                systemInstruction: instruction,
-            });
-            return result.response.text();
-        }, 'summarize', this.smartModel);
+        return this.tryWithFallback(
+            async (model) => {
+                const result = await model.generateContent({
+                    contents: [{ role: "user", parts: [{ text: prompt }] }],
+                    systemInstruction: instruction,
+                });
+                return result.response.text();
+            },
+            "summarize",
+            this.smartModel
+        );
     }
 
     // ➤ CREATE NOTE: Cấu trúc hóa tư duy (Smart Model)
@@ -294,13 +387,17 @@ export class GeminiService {
         - [ ] Việc cần làm 2
         `;
 
-        return this.tryWithFallback(async (model) => {
-            const result = await model.generateContent({
-                contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                systemInstruction: instruction,
-            });
-            return result.response.text();
-        }, 'createNote', this.smartModel);
+        return this.tryWithFallback(
+            async (model) => {
+                const result = await model.generateContent({
+                    contents: [{ role: "user", parts: [{ text: prompt }] }],
+                    systemInstruction: instruction,
+                });
+                return result.response.text();
+            },
+            "createNote",
+            this.smartModel
+        );
     }
 
     // ➤ EXPLAIN: Sư phạm & Đơn giản hóa (Smart Model)
@@ -322,17 +419,25 @@ export class GeminiService {
         4. **Tại sao nó quan trọng?**: Ứng dụng của nó trong thực tế là gì?
         `;
 
-        return this.tryWithFallback(async (model) => {
-            const result = await model.generateContent({
-                contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                systemInstruction: instruction,
-            });
-            return result.response.text();
-        }, 'explain', this.smartModel);
+        return this.tryWithFallback(
+            async (model) => {
+                const result = await model.generateContent({
+                    contents: [{ role: "user", parts: [{ text: prompt }] }],
+                    systemInstruction: instruction,
+                });
+                return result.response.text();
+            },
+            "explain",
+            this.smartModel
+        );
     }
 
     // ➤ IMPROVE WRITING: Biên tập viên (Smart Model)
-    async improveWriting(text: string, style: string = 'professional', pref?: UserPreferences): Promise<string> {
+    async improveWriting(
+        text: string,
+        style: string = "professional",
+        pref?: UserPreferences
+    ): Promise<string> {
         const role = `Bạn là Tổng biên tập (Editor-in-Chief) của một tạp chí danh tiếng.`;
         const task = `Biên tập lại văn bản, nâng cấp từ vựng, cải thiện cấu trúc câu nhưng giữ nguyên ý nghĩa gốc.`;
         const instruction = this.buildSystemInstruction(role, task, pref);
@@ -351,17 +456,25 @@ export class GeminiService {
         Chỉ cung cấp phiên bản đã viết lại hoàn chỉnh.
         `;
 
-        return this.tryWithFallback(async (model) => {
-            const result = await model.generateContent({
-                contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                systemInstruction: instruction,
-            });
-            return result.response.text();
-        }, 'improveWriting', this.smartModel);
+        return this.tryWithFallback(
+            async (model) => {
+                const result = await model.generateContent({
+                    contents: [{ role: "user", parts: [{ text: prompt }] }],
+                    systemInstruction: instruction,
+                });
+                return result.response.text();
+            },
+            "improveWriting",
+            this.smartModel
+        );
     }
 
     // ➤ TRANSLATE: Bản địa hóa (Fast Model)
-    async translate(text: string, targetLang: string, pref?: UserPreferences): Promise<string> {
+    async translate(
+        text: string,
+        targetLang: string,
+        pref?: UserPreferences
+    ): Promise<string> {
         const role = `Bạn là Dịch giả Cao cấp và Chuyên gia Bản địa hóa (Localization Expert).`;
         const task = `Dịch thuật chính xác, tự nhiên, chuyển tải đúng sắc thái văn hóa và ngữ cảnh. Không dịch từng từ (word-by-word).`;
         const instruction = this.buildSystemInstruction(role, task, pref);
@@ -380,13 +493,17 @@ export class GeminiService {
         - Văn phong tự nhiên như người bản xứ.
         `;
 
-        return this.tryWithFallback(async (model) => {
-            const result = await model.generateContent({
-                contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                systemInstruction: instruction,
-            });
-            return result.response.text();
-        }, 'translate', this.fastModel);
+        return this.tryWithFallback(
+            async (model) => {
+                const result = await model.generateContent({
+                    contents: [{ role: "user", parts: [{ text: prompt }] }],
+                    systemInstruction: instruction,
+                });
+                return result.response.text();
+            },
+            "translate",
+            this.fastModel
+        );
     }
 }
 

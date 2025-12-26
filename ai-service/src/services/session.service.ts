@@ -67,12 +67,26 @@ export class SessionService {
       throw new Error('SessionId và files là bắt buộc');
     }
 
-    const fileData = files.map(file => ({
-      fileName: file.originalname,
-      mimeType: file.mimetype,
-      size: file.size,
-      content: file.buffer
-    }));
+    // Attempt to extract text for each file before saving (if extractor available)
+    const fileData: any[] = [];
+    for (const file of files) {
+      let extractedText: string | undefined = undefined;
+      try {
+        const extractor = await import('../services/file.service.js');
+        const { text, extracted } = await extractor.extractTextFromBuffer(file.buffer, file.mimetype, file.originalname);
+        if (extracted && text) extractedText = text;
+      } catch (e: any) {
+        console.warn('⚠️ Could not extract text for file before saving:', (e as any)?.message || e);
+      }
+
+      fileData.push({
+        fileName: file.originalname,
+        mimeType: file.mimetype,
+        size: file.size,
+        content: file.buffer,
+        extractedText: extractedText,
+      });
+    }
 
     const query: any = { sessionId };
     if (userId) {
@@ -174,6 +188,139 @@ export class SessionService {
   }
 
   /**
+   * Thêm message (user / assistant / system) vào session
+   */
+  static async addMessage(
+    sessionId: string,
+    message: { sender: 'user' | 'assistant' | 'system'; role?: string; content: string; metadata?: Record<string, any> },
+    userId?: string
+  ) {
+    if (!sessionId || !message || !message.content) {
+      throw new Error('SessionId và message.content là bắt buộc');
+    }
+
+    const query: any = { sessionId };
+    if (userId) {
+      query['metadata.userId'] = userId;
+    }
+
+    const msg = {
+      sender: message.sender,
+      role: message.role,
+      content: message.content,
+      metadata: message.metadata || {},
+      createdAt: new Date(),
+    };
+
+    const result = await Session.findOneAndUpdate(
+      query,
+      {
+        $push: { messages: msg },
+        $set: { lastAccessed: new Date() },
+      },
+      { new: true, runValidators: true }
+    );
+
+    if (!result) {
+      console.warn(`⚠️ Cannot add message - session not found or access denied: ${sessionId}`);
+      throw new Error('Session không tồn tại hoặc không có quyền truy cập');
+    }
+
+    return msg;
+  }
+
+  /**
+   * Lấy messages gần đây của session (mặc định 100 gần nhất)
+   */
+  static async getMessages(sessionId: string, userId?: string, limit: number = 100) {
+    if (!sessionId) {
+      throw new Error('SessionId là bắt buộc');
+    }
+
+    const session = await this.getSession(sessionId, userId);
+    if (!session) return [];
+
+    // Trả về các message cuối cùng theo thứ tự thời gian tăng dần
+    const messages = session.messages || [];
+    return messages.slice(Math.max(messages.length - limit, 0));
+  }
+
+  /**
+   * Backfill a single session by converting `context` into a stored message if no messages exist
+   */
+  static async backfillSession(sessionId: string, userId?: string) {
+    if (!sessionId) {
+      throw new Error('SessionId là bắt buộc');
+    }
+
+    const query: any = { sessionId };
+    if (userId) {
+      query['metadata.userId'] = userId;
+    }
+
+    const session = await Session.findOne(query).select('sessionId context messages createdAt');
+    if (!session) {
+      console.warn(`⚠️ Session not found for backfill: ${sessionId}`);
+      throw new Error('Session không tồn tại hoặc không có quyền truy cập');
+    }
+
+    if ((!session.context || session.context.trim().length === 0) || (session.messages && session.messages.length > 0)) {
+      console.log(`ℹ️ No backfill needed for session: ${sessionId}`);
+      return null;
+    }
+
+    const msg = {
+      sender: 'assistant',
+      role: 'assistant',
+      content: session.context,
+      metadata: { backfilledFromContext: true },
+      createdAt: session.createdAt || new Date(),
+    } as any;
+
+    const result = await Session.findOneAndUpdate(
+      query,
+      {
+        $push: { messages: msg },
+        $set: { lastAccessed: new Date() },
+      },
+      { new: true, runValidators: true }
+    );
+
+    if (result) {
+      console.log(`✅ Backfilled session ${sessionId} with context -> messages`);
+      return msg;
+    } else {
+      console.warn(`⚠️ Could not backfill session: ${sessionId}`);
+      throw new Error('Backfill failed');
+    }
+  }
+
+  /**
+   * Backfill all sessions for a user (convert context into messages for sessions missing messages)
+   */
+  static async backfillSessionsForUser(userId: string) {
+    if (!userId) throw new Error('UserId is required');
+
+    const sessions = await Session.find({ 'metadata.userId': userId, context: { $exists: true, $ne: '' }, $or: [{ messages: { $exists: false } }, { messages: { $size: 0 } }] }).select('sessionId context createdAt');
+
+    console.log(`🔁 Found ${sessions.length} sessions to backfill for user: ${userId}`);
+
+    const results: { sessionId: string; backfilled: boolean }[] = [];
+
+    for (const s of sessions) {
+      try {
+        const msg = await this.backfillSession(s.sessionId, userId);
+        results.push({ sessionId: s.sessionId, backfilled: !!msg });
+      } catch (err) {
+        console.warn(`⚠️ Failed to backfill session ${s.sessionId}:`, err);
+        results.push({ sessionId: s.sessionId, backfilled: false });
+      }
+    }
+
+    return results;
+  }
+
+  /**
    * 🔥 MERGE CONTEXT: Kết hợp context mới với context hiện có
    */
   static async mergeContext(sessionId: string, newContext: string, userId: string): Promise<string> {
@@ -269,10 +416,11 @@ export class SessionService {
       throw new Error('UserId là bắt buộc');
     }
 
+    // Include messages when fetching sessions so UI can show helpful titles
     const sessions = await Session.find({ 'metadata.userId': userId })
       .sort({ lastAccessed: -1 })
       .limit(50)
-      .select('sessionId context files lastAccessed metadata.action');
+      .select('sessionId context files lastAccessed metadata.action messages');
 
     console.log(`📋 Found ${sessions.length} sessions for user: ${userId}`);
     return sessions;

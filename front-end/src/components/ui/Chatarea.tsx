@@ -18,64 +18,56 @@ const ChatArea: React.FC<ChatAreaProps> = ({ messages, isTyping }) => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages, isTyping]);
 
-    return (
-        <div className="flex-1 overflow-y-auto overflow-x-hidden bg-white relative min-w-0 min-h-0 z-0 w-full">
-            {messages.length === 0 ? (
-                <div className="flex items-center justify-center h-full w-full relative overflow-hidden">
-                    <div className="relative w-full h-full max-w-full flex items-center justify-center">
+    if (messages.length === 0) {
+        return (
+            <div className="w-full h-full flex flex-col items-center justify-center relative pb-60">
+                <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+                    <div className="absolute w-56 h-56 bg-blue-600/40 rounded-full mix-blend-multiply filter blur-[100px] opacity-90 animate-blob-slow top-1/2 left-[40%] -translate-x-1/2 -translate-y-1/2" />
+                    <div className="absolute w-56 h-56 bg-purple-600/40 rounded-full mix-blend-multiply filter blur-[100px] opacity-90 animate-blob-slow animation-delay-2000 top-[45%] left-[60%] -translate-x-1/2 -translate-y-1/2" />
+                    <div className="absolute w-60 h-60 bg-pink-600/40 rounded-full mix-blend-multiply filter blur-[100px] opacity-90 animate-blob-slow animation-delay-4000 top-[55%] left-1/2 -translate-x-1/2 -translate-y-1/2" />
+                </div>
 
-                        {/* Blobs */}
-                        <div className="absolute w-48 h-48 md:w-64 md:h-64 bg-blue-300 rounded-full mix-blend-multiply filter blur-2xl opacity-60 animate-blob-slow top-1/3 left-[20%] -translate-x-1/2 -translate-y-1/2" />
-                        <div className="absolute w-48 h-48 md:w-64 md:h-64 bg-purple-300 rounded-full mix-blend-multiply filter blur-2xl opacity-60 animate-blob-slow animation-delay-2000 top-1/2 right-[20%] translate-x-1/2 -translate-y-1/2" />
-                        <div className="absolute w-40 h-40 md:w-56 md:h-56 bg-pink-300 rounded-full mix-blend-multiply filter blur-2xl opacity-50 animate-blob-slow animation-delay-4000 bottom-1/3 left-[30%] -translate-x-1/2 translate-y-1/2" />
+                <div className="text-center px-4 relative z-10 max-w-2xl mx-auto mb-20">
+                    <div className="text-5xl font-bold font-gabarito bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-4">
+                        <TypingText text="What's on your mind?" />
+                    </div>
 
-                        {/* Text center */}
-                        <div className="relative z-10 text-center px-4">
-                            <div className="text-4xl font-bold font-gabarito bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-2">
-                                <TypingText text="What's on your mind? " />
-                            </div>
-
-                            <div className="text-gray-500 mt-4">
-                                <FadeInText text="Start a new conversation or ask anything." />
-                            </div>
-                        </div>
+                    <div className="text-slate-500 mt-2 text-xl">
+                        <FadeInText text="Bắt đầu cuộc trò chuyện mới hoặc hỏi tôi bất cứ điều gì." />
                     </div>
                 </div>
-            ) : (
+            </div>
+        );
+    }
 
-                <div className="pb-4 w-full min-w-0">
+    return (
+        <div className="flex-1 overflow-y-auto overflow-x-hidden w-full h-full scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent p-4 bg-white">
+            <div className="w-full max-w-3xl mx-auto flex flex-col min-h-full pb-4">
+                <div className="flex flex-col gap-6">
                     {messages.map((msg) => (
                         <Message key={msg.id} message={msg} isUser={msg.isUser} />
                     ))}
+
                     {isTyping && (
-                        <div className="group w-full min-w-0">
-                            <div className="max-w-3xl mx-auto px-4 py-6">
-                                <div className="flex gap-4">
-                                    <div className="flex-shrink-0">
-                                        <div className="w-8 h-8 rounded-full bg-gray-200 text-gray-700 flex items-center justify-center">
-                                            <Sparkles size={18} />
-                                        </div>
+                        <div className="flex justify-start w-full animate-in fade-in slide-in-from-bottom-2 duration-300">
+                            <div className="flex gap-3 bg-white px-5 py-4 rounded-2xl rounded-tl-none shadow-sm border border-gray-200 items-center min-w-[120px]">
+                                <div className="flex-shrink-0">
+                                    <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-purple-500 to-blue-500 flex items-center justify-center shadow-sm">
+                                        <Sparkles size={14} className="text-white" />
                                     </div>
-                                    <div className="flex-1 min-w-0">
-                                        <div className="flex gap-1 items-center">
-                                            <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" />
-                                            <div
-                                                className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
-                                                style={{ animationDelay: "150ms" }}
-                                            />
-                                            <div
-                                                className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
-                                                style={{ animationDelay: "300ms" }}
-                                            />
-                                        </div>
-                                    </div>
+                                </div>
+                                <div className="flex gap-1.5 items-center px-1">
+                                    <div className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
+                                    <div className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.15s]" />
+                                    <div className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" />
                                 </div>
                             </div>
                         </div>
                     )}
-                    <div ref={messagesEndRef} />
+
+                    <div ref={messagesEndRef} className="h-1" />
                 </div>
-            )}
+            </div>
         </div>
     );
 };

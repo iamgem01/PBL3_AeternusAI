@@ -64,14 +64,14 @@ export const CalendarView = ({ currentDate, events, selectedDate, onDayClick, on
   const calendarDays = getCalendarDays(currentDate);
 
   return (
-    <div className="h-full flex flex-col relative overflow-hidden bg-white">
+    <div className="h-full flex flex-col relative overflow-hidden bg-white/50">
       <div className="relative z-10 h-full flex flex-col">
-        {/* Premium Weekday Headers */}
-        <div className="grid grid-cols-7 border-b border-slate-200 bg-white">
+        {/* Weekday Headers */}
+        <div className="grid grid-cols-7 border-b border-slate-100/50 bg-white/60">
           {WEEKDAYS.map((day) => (
-            <div key={day} className="py-3 text-center border-r border-slate-100 last:border-r-0">
+            <div key={day} className="py-3 text-center border-r border-slate-100/50 last:border-r-0">
               <div className="flex flex-col items-center gap-1">
-                <span className="text-xs font-semibold text-slate-600 uppercase tracking-wide">
+                <span className="text-xs font-semibold text-slate-400 uppercase tracking-wide">
                   {day.slice(0, 3)}
                 </span>
               </div>
@@ -79,9 +79,9 @@ export const CalendarView = ({ currentDate, events, selectedDate, onDayClick, on
           ))}
         </div>
 
-        {/* Premium Calendar Grid */}
+        {/* Calendar Grid */}
         <div className="flex-1 grid grid-cols-7 auto-rows-fr overflow-auto">
-          {calendarDays.map((date, index) => {
+          {calendarDays.map((date) => {
             const cellData = generateDayCellData(date, events, currentDate, selectedDate);
             const isWeekend = date.getDay() === 0 || date.getDay() === 6;
             
@@ -89,11 +89,11 @@ export const CalendarView = ({ currentDate, events, selectedDate, onDayClick, on
               <div
                 key={date.toISOString()}
                 className={`
-                  border-b border-r border-slate-100 min-h-[120px] relative
+                  border-b border-r border-slate-100/50 min-h-[120px] relative
                   transition-colors duration-150
-                  ${isWeekend ? 'bg-slate-50' : 'bg-white'}
+                  ${isWeekend ? 'bg-slate-50/30' : 'bg-white/50'}
                   last:border-r-0
-                  hover:bg-slate-50
+                  hover:bg-slate-50/40
                 `}
               >
                 <DayCell

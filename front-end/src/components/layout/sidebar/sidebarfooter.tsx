@@ -1,4 +1,3 @@
-// src/components/layout/sidebar/sidebarfooter.tsx
 import { Settings, Trash, LayoutPanelTop } from "lucide-react";
 import { UserMenu } from "./userpopup";
 import { useNavigate } from "react-router-dom";
@@ -13,43 +12,54 @@ export function SidebarFooter({ collapsed, onOpenTrashModal, onOpenSettingsModal
     const navigate = useNavigate();
 
     const footerButtons = [
-        { 
-            label: "Template", 
-            icon: <LayoutPanelTop size={16} />,
-            onClick: () => navigate('/template')
+        {
+            label: "Templates",
+            icon: <LayoutPanelTop size={18} />,
+            onClick: () => navigate('/template'),
+            activeColor: "group-hover:text-purple-600",
+            bgHover: "group-hover:bg-purple-50"
         },
-        { 
-            label: "Settings", 
-            icon: <Settings size={16} />, 
-            onClick: onOpenSettingsModal
+        {
+            label: "Settings",
+            icon: <Settings size={18} />,
+            onClick: onOpenSettingsModal,
+            activeColor: "group-hover:text-slate-800",
+            bgHover: "group-hover:bg-slate-100"
         },
-        { 
-            label: "Trash", 
-            icon: <Trash size={16} />, 
-            onClick: onOpenTrashModal
+        {
+            label: "Trash",
+            icon: <Trash size={18} />,
+            onClick: onOpenTrashModal,
+            activeColor: "group-hover:text-red-500",
+            bgHover: "group-hover:bg-red-50"
         },
     ];
 
     return (
-        <div className="border-t border-border p-3 text-sm">
+        <div className="pt-2 border-t border-white/40">
             {/* Footer Buttons */}
-            <div className="space-y-1">
+            <div className="space-y-1 mb-4">
                 {footerButtons.map((btn) => (
                     <button
                         key={btn.label}
                         onClick={btn.onClick}
-                        className="flex items-center gap-2 w-full px-2 py-2 text-muted-foreground hover:bg-muted hover:text-foreground rounded-lg transition-colors"
+                        className={`flex items-center gap-3 w-full px-3 py-2 rounded-xl transition-all duration-200 group text-slate-500 hover:bg-white/60 hover:shadow-sm ${collapsed ? "justify-center" : ""}`}
+                        title={collapsed ? btn.label : ''}
                     >
-                        {btn.icon}
-                        <span className={`${collapsed ? "hidden" : "inline font-medium"}`}>
-                            {btn.label}
+                        <span className={`transition-colors duration-200 ${btn.activeColor}`}>
+                            {btn.icon}
                         </span>
+                        {!collapsed && (
+                            <span className={`font-medium text-sm transition-colors duration-200 ${btn.activeColor}`}>
+                                {btn.label}
+                            </span>
+                        )}
                     </button>
                 ))}
             </div>
 
             {/* User Menu - Avatar + User Info */}
-            <div className="mt-4 border-t border-border pt-3">
+            <div className={`transition-all duration-300 ${collapsed ? "flex justify-center" : ""}`}>
                 <UserMenu collapsed={collapsed} />
             </div>
         </div>

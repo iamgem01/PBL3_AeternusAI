@@ -32,6 +32,8 @@ router.use(async (req, res, next) => {
 
 // Session endpoints
 router.get("/session/:sessionId", chatController.getSessionData);
+// Backfill a single session (convert context -> messages)
+router.post("/session/:sessionId/backfill", chatController.backfillSession);
 
 // Main chat endpoint với file upload
 router.post(
@@ -83,5 +85,10 @@ router.post(
 
 // Get default preferences endpoint
 router.get("/preferences", chatController.getDefaultPreferences);
+
+// Get user sessions (for history panel)
+router.get("/sessions", chatController.getUserSessions);
+// Backfill all sessions for a user (admin convenience)
+router.post("/sessions/backfill", chatController.backfillUserSessions);
 
 export default router;

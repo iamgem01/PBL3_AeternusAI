@@ -2,14 +2,14 @@ import React, { useState } from "react";
 import { Plus, Search, Trash2 } from "lucide-react";
 
 export interface FileAttachment {
-  name: string;
-  url: string;
-  type: string;
-  size?: number;
+    name: string;
+    url: string;
+    type: string;
+    size?: number;
 }
 
 export interface MessageItem {
-    id: number;
+    id: string | number; // Updated to support UUID string or number
     text: string;
     isUser: boolean;
     timestamp: Date;
@@ -20,13 +20,12 @@ export interface MessageItem {
         size?: number;
     }[];
     metadata?: any;
-    // Thêm các trường mới
-    contextUsed?: string; // Context được sử dụng
-    notesUsed?: Array<{ // Notes được đính kèm
+    contextUsed?: string;
+    notesUsed?: Array<{
         id: string;
         title: string;
     }>;
-    filesUsed?: Array<{ // Files được gửi kèm
+    filesUsed?: Array<{
         name: string;
         type: string;
         size?: number;
@@ -34,102 +33,133 @@ export interface MessageItem {
 }
 
 export interface Chat {
-  id: number;
-  title: string;
-  messages: MessageItem[];
+    id: number;
+    title: string;
+    messages: MessageItem[];
 }
 
 interface SidebarProps {
-  isOpen: boolean;
-  chats: Chat[];
-  onSelectChat: (id: number) => void;
-  onDeleteChat: (id: number) => void;
-  onNewChat: () => void;
-  selectedChatId: number;
+    isOpen: boolean;
+    chats: Chat[];
+    onSelectChat: (id: number) => void;
+    onDeleteChat: (id: number) => void;
+    onNewChat: () => void;
+    selectedChatId: number;
+    setCollapsed?: (collapsed: boolean) => void; // Optional prop if needed for state lifting
+    collapsed?: boolean;
 }
 
 const Sidebar: React.FC<SidebarProps> = ({
-  isOpen,
-  chats,
-  onSelectChat,
-  onDeleteChat,
-  onNewChat,
-  selectedChatId,
-}) => {
-  const [searchQuery, setSearchQuery] = useState("");
+                                             isOpen, // Note: In ChatPage this maps to !collapsed
+                                             chats,
+                                             onSelectChat,
+                                             onDeleteChat,
+                                             onNewChat,
+                                             selectedChatId,
+                                         }) => {
+    const [searchQuery, setSearchQuery] = useState("");
 
-  const filteredChats = chats.filter((chat) =>
-    chat.title.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+    const filteredChats = chats.filter((chat) =>
+        chat.title.toLowerCase().includes(searchQuery.toLowerCase())
+    );
 
-  return (
-    <div
-      className={`fixed left-0 top-0 h-full bg-white border-r border-gray-200 transition-[width] duration-300 z-50 ${
-        isOpen ? "w-64" : "w-0 pointer-events-none opacity-0"
-      } overflow-hidden`}
-    >
-      <div className="flex flex-col h-full">
-        <div className="p-4 border-b border-gray-200">
-          <h2 className="font-semibold text-gray-800 mb-3">Chat history</h2>
-          <button
-            onClick={onNewChat}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-400 to-pink-300 text-white rounded-lg hover:opacity-90 transition-opacity mb-3"
-          >
-            <Plus size={18} />
-            <span>New chat</span>
-          </button>
+    return (
+        <div
+            className={`fixed left-0 top-0 h-full bg-white border-r border-gray-200 transition-all duration-300 ease-in-out z-40 ${
+                isOpen ? "w-[250px] translate-x-0" : "w-[250px] -translate-x-full"
+            } overflow-hidden`}
+        >
+            <div className="flex flex-col h-full bg-slate-50/50">
+                <div className="p-4 border-b border-gray-100 bg-white">
+                    <div className="flex items-center justify-between mb-4">
+                        <h2 className="font-bold text-lg text-slate-800 tracking-tight">Aeternus History</h2>
+                    </div>
 
-          <div className="relative">
-            <Search
-              className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
-              size={18}
-            />
-            <input
-              type="text"
-              placeholder="Search chats"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-blue-500 text-white placeholder-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
-            />
-          </div>
-        </div>
+                    <button
+                        onClick={onNewChat}
+                        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-black text-white rounded-xl hover:bg-gray-800 transition-all shadow-sm active:scale-95 mb-4 group"
+                    >
+                        <Plus size={18} className="group-hover:rotate-90 transition-transform duration-300"/>
+                        <span className="font-medium text-sm">Cuộc trò chuyện mới</span>
+                    </button>
 
-        <div className="flex-1 overflow-y-auto p-4">
-          <div className="text-sm text-gray-500 mb-2">Chats</div>
-          {filteredChats.map((chat) => (
-            <div
-              key={chat.id}
-              className={`flex items-center justify-between p-3 rounded-lg mb-2 cursor-pointer transition-colors group ${
-                selectedChatId === chat.id ? "bg-gray-100" : "hover:bg-gray-50"
-              }`}
-              onClick={() => onSelectChat(chat.id)}
-            >
-              <div className="flex flex-col flex-1 min-w-0">
-                <span className="text-gray-800 font-medium truncate">
+                    <div className="relative group">
+                        <Search
+                            className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 group-focus-within:text-blue-500 transition-colors"
+                            size={16}
+                        />
+                        <input
+                            type="text"
+                            placeholder="Tìm kiếm..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            className="w-full pl-9 pr-4 py-2 bg-gray-100 text-slate-700 text-sm placeholder-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-white transition-all border border-transparent focus:border-blue-200"
+                        />
+                    </div>
+                </div>
+
+                <div className="flex-1 overflow-y-auto p-3 scrollbar-thin scrollbar-thumb-gray-200 hover:scrollbar-thumb-gray-300">
+                    <div className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3 px-2">Gần đây</div>
+                    {filteredChats.map((chat) => (
+                        <div
+                            key={chat.id}
+                            className={`flex items-center justify-between p-3 rounded-xl mb-1 cursor-pointer transition-all duration-200 group relative ${
+                                selectedChatId === chat.id
+                                    ? "bg-white shadow-sm border border-gray-100"
+                                    : "hover:bg-white/60 hover:shadow-sm border border-transparent"
+                            }`}
+                            onClick={() => onSelectChat(chat.id)}
+                        >
+                            <div className="flex flex-col flex-1 min-w-0 pr-2">
+                <span className={`font-medium truncate text-sm ${selectedChatId === chat.id ? "text-blue-700" : "text-slate-700"}`}>
                   {chat.title}
                 </span>
-                {chat.messages.length > 0 && (
-                  <span className="text-gray-400 text-xs truncate">
+                                {chat.messages.length > 0 && (
+                                    <span className="text-gray-400 text-xs truncate mt-0.5">
                     {chat.messages[chat.messages.length - 1].text}
                   </span>
-                )}
-              </div>
+                                )}
+                            </div>
 
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onDeleteChat(chat.id);
-                }}
-                className="opacity-0 group-hover:opacity-100 p-1 hover:bg-gray-200 rounded transition-opacity"
-              >
-                <Trash2 size={16} className="text-gray-500" />
-              </button>
+                            {/* Delete button only shows on hover or if selected */}
+                            <button
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    onDeleteChat(chat.id);
+                                }}
+                                className={`p-1.5 rounded-lg transition-all ${
+                                    selectedChatId === chat.id
+                                        ? "opacity-100 text-gray-400 hover:text-red-500 hover:bg-red-50"
+                                        : "opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-500 hover:bg-red-50"
+                                }`}
+                                title="Xóa đoạn chat"
+                            >
+                                <Trash2 size={14} />
+                            </button>
+                        </div>
+                    ))}
+
+                    {filteredChats.length === 0 && (
+                        <div className="text-center py-8 text-gray-400 text-sm">
+                            Không tìm thấy cuộc trò chuyện nào
+                        </div>
+                    )}
+                </div>
+
+                {/* User Profile Section at bottom */}
+                <div className="p-4 border-t border-gray-100 bg-white">
+                    <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center text-white text-xs font-bold">
+                            US
+                        </div>
+                        <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium text-gray-700 truncate">User</p>
+                            <p className="text-xs text-gray-400 truncate">Free Plan</p>
+                        </div>
+                    </div>
+                </div>
             </div>
-          ))}
         </div>
-      </div>
-    </div>
-  );
+    );
 };
 
-export default Sidebar;

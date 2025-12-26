@@ -23,14 +23,14 @@ export interface EventReminder {
   id: string;
   eventId: string;
   type: 'notification' | 'email';
-  minutesBefore: number; // 15, 30, 60, 1440 (1 day)
+  minutesBefore: number;
 }
 
 export interface EventRecurrence {
   frequency: 'daily' | 'weekly' | 'monthly' | 'yearly';
   interval: number;
   endDate?: string;
-  count?: number; // Number of occurrences
+  count?: number;
 }
 
 export interface EventAttendee {

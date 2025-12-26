@@ -20,7 +20,6 @@ const PersonalizeModal: React.FC<PersonalizeModalProps> = ({
     const [selectedEmojiIndex, setSelectedEmojiIndex] = useState(5); // Index của Duck
     const [preferences, setPreferences] = useState<UserPreferences>(currentPreferences);
 
-    // Cập nhật state khi currentPreferences thay đổi
     useEffect(() => {
         setPreferences(currentPreferences);
     }, [currentPreferences]);

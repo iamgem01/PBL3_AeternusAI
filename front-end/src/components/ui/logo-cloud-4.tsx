@@ -14,12 +14,13 @@ type LogoCloudProps = React.ComponentProps<"div"> & {
 
 export function LogoCloud({ logos }: LogoCloudProps) {
   return (
-    <div className="relative mx-auto max-w-3xl bg-gradient-to-r from-secondary via-transparent to-secondary py-6 md:border-x">
+    <div className="relative mx-auto max-w-3xl bg-white py-10">
       <div className="-translate-x-1/2 -top-px pointer-events-none absolute left-1/2 w-screen border-t" />
 
       <InfiniteSlider gap={60} reverse duration={10} >
-        {logos.map((logo) => (
-          <img
+        {logos.map((logo,idx) => (
+            <div key={idx} className="flex items-center gap-3 opacity-30 hover:opacity-100 transition-opacity grayscale hover:grayscale-0 cursor-pointer">
+                <img
             alt={logo.alt}
             className=" w-10 object-contain pointer-events-none h-4 select-none md:h-10 dark:brightness-0 dark:invert"
             height="auto"
@@ -28,6 +29,8 @@ export function LogoCloud({ logos }: LogoCloudProps) {
             src={logo.src}
             width="auto"
           />
+            <span className="text-sm font-bold text-slate-400">{logo.alt}</span>
+            </div>
         ))}
       </InfiniteSlider>
 
