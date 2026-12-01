@@ -100,7 +100,7 @@ const processSession = async (
                     // No new context provided, use existing from session
                     finalContext = session.context;
                     console.log(
-                        `📖 Using existing context from session: ${finalContext.length} chars`
+                        `📖 Using existing context from session: ${session.context.length} chars`
                     );
                 }
 
