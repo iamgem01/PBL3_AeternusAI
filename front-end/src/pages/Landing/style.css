@@ -14,7 +14,7 @@
 }
 body {
     background-color: #f8fbff;
-    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-family: var(--font-ui);
     /*display: flex;*/
     /*justify-content: center;*/
     /*align-items: center;*/
@@ -117,7 +117,7 @@ body {
     align-items: center;
     color: #374151;
     display: flex;
-    font-family: "Poppins-Bold", Helvetica;
+    font-family: var(--font-ui);
     font-size: 40px;
     font-weight: 700;
     height: 36px;
@@ -141,7 +141,7 @@ body {
 
 .footer-big .div {
     color: #374151;
-    font-family: "Roboto-Regular", Helvetica;
+    font-family: var(--font-ui);
     font-size: 16px;
     font-weight: 400;
     letter-spacing: 0;
@@ -172,7 +172,7 @@ body {
 
 .footer-big .text-wrapper-2 {
     color: #374151;
-    font-family: "Gabarito-SemiBold", Helvetica;
+    font-family: var(--font-ui);
     font-size: 20px;
     font-weight: 600;
     letter-spacing: 0;
@@ -193,7 +193,7 @@ body {
 
 .footer-big .text-wrapper-3 {
     color: #374151;
-    font-family: "Roboto-Light", Helvetica;
+    font-family: var(--font-ui);
     font-size: 15px;
     font-weight: 300;
     letter-spacing: 0;
@@ -205,7 +205,7 @@ body {
 
 .footer-big .text-wrapper-4 {
     color: #374151;
-    font-family: "Roboto-Light", Helvetica;
+    font-family: var(--font-ui);
     font-size: 15px;
     font-weight: 300;
     letter-spacing: 0;
@@ -252,7 +252,7 @@ body {
 
 .footer-big .text-wrapper-5 {
     color: #374151;
-    font-family: "Roboto-Regular", Helvetica;
+    font-family: var(--font-ui);
     font-size: 9.7px;
     font-weight: 400;
     height: 50.28%;
@@ -301,4 +301,10 @@ body {
 }
 .animate-float {
     animation: float 3s ease-in-out infinite;
+}
+
+/* Preserve the original hero typography independently of the app font. */
+.landing-hero {
+    --font-ui: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: var(--font-ui);
 }

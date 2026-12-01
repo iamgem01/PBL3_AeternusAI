@@ -287,10 +287,10 @@ export const CalendarHeader = ({
 
                 {/* Date Display */}
                 <div className="flex items-baseline gap-2">
-                    <h1 className="text-3xl font-['Inter'] font-extrabold text-slate-900 tracking-tighter leading-none">
+                    <h1 className="text-3xl font-sans font-extrabold text-slate-900 tracking-tighter leading-none">
                         {month}
                     </h1>
-                    <span className="text-3xl font-['Inter'] font-light text-slate-300 tracking-tighter">{year}</span>
+                    <span className="text-3xl font-sans font-light text-slate-300 tracking-tighter">{year}</span>
                 </div>
 
                 {/* Muted Today Button */}

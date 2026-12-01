@@ -492,7 +492,7 @@ const LandingPage: React.FC = () => {
 
         <div className="min-h-screen bg-white">
             <Header/>
-            <section className="relative pt-72 pb-40 overflow-hidden text-center px-6">
+            <section className="landing-hero relative pt-72 pb-40 overflow-hidden text-center px-6">
                 <div className="absolute top-[-30%] left-1/2 -translate-x-1/2 w-[1400px] h-[800px] bg-gradient-to-b from-pink-50/30 via-purple-50/10 to-transparent rounded-full blur-[180px] -z-10" />
                 <div className="absolute inset-0">
                     <div className="absolute top-0 left-1/4 w-72 h-72 bg-blue-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>

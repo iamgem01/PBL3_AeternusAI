@@ -33,7 +33,7 @@
     background-clip: text;
     color: transparent;
     display: flex;
-    font-family: "Gabarito-Bold", Helvetica;
+    font-family: var(--font-ui);
     font-size: 34px;
     font-weight: 700;
     height: 18px;
@@ -81,7 +81,7 @@
     align-items: center;
     color: #16131a;
     display: flex;
-    font-family: "Gabarito-Bold", Helvetica;
+    font-family: var(--font-ui);
     font-size: 20px;
     font-weight: 700;
     height: 12px;
@@ -110,7 +110,7 @@
     align-items: center;
     color: #717171;
     display: flex;
-    font-family: "Gabarito-Regular", Helvetica;
+    font-family: var(--font-ui);
     font-size: 13px;
     font-weight: 400;
     height: 34px;
@@ -126,7 +126,7 @@
 
 .create .span {
     color: #717171;
-    font-family: "Gabarito-Regular", Helvetica;
+    font-family: var(--font-ui);
     font-size: 13px;
     font-weight: 400;
     letter-spacing: 0;

@@ -35,7 +35,7 @@ export default function TextBlockComponent({ block, onUpdate, onAddBlock }: Prop
         fontWeight: block.annotations?.bold ? "bold" : "normal",
         fontStyle: block.annotations?.italic ? "italic" : "normal",
         textDecoration: `${block.annotations?.underline ? "underline " : ""}${block.annotations?.strikethrough ? "line-through" : ""}`,
-        fontFamily: block.annotations?.code ? "monospace" : "inherit",
+        fontFamily: "inherit",
         backgroundColor: block.annotations?.code ? "#f3f4f6" : "transparent",
         borderRadius: block.annotations?.code ? 4 : 0
       }}

@@ -96,8 +96,11 @@ export default {
             },
 
             fontFamily: {
-                serif: ['Playfair Display', 'Merriweather', 'serif'],
-                sans: ['Inter', 'system-ui', 'sans-serif'],
+                sans: ['var(--font-ui)', 'system-ui', 'sans-serif'],
+                mono: ['var(--font-ui)', 'system-ui', 'sans-serif'],
+                serif: ['var(--font-ui)', 'system-ui', 'sans-serif'],
+                inter: ['var(--font-ui)', 'system-ui', 'sans-serif'],
+                gabarito: ['var(--font-ui)', 'system-ui', 'sans-serif'],
 
             },
 

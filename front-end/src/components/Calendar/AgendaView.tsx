@@ -89,7 +89,7 @@ export const AgendaView = ({ events, onEventClick }: AgendaViewProps) => {
                               )}>
                                   <div className="flex items-center gap-5">
                                       <div className={cn(
-                                          "w-14 h-14 rounded-2xl flex items-center justify-center font-['Inter'] font-black text-xl transition-all",
+                                          "w-14 h-14 rounded-2xl flex items-center justify-center font-sans font-black text-xl transition-all",
                                           isToday ? "bg-purple-500/80 text-white shadow-md shadow-purple-200/30" : "bg-slate-100/60 text-slate-500"
                                       )}>
                                           {date.getDate()}
