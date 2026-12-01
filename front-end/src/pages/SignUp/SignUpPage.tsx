@@ -1,3 +1,4 @@
+import LoadingScreen from "@/components/ui/LoadingScreen";
 import {
 BookOpen,
 Lock,
@@ -130,20 +131,7 @@ const SignUpPage: React.FC = () => {
     };
 
     if (loading) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-white z-[300] relative">
-                <div className="text-center space-y-8">
-                    <div className="relative w-20 h-20 mx-auto">
-                        <div className="absolute inset-0 border-4 border-violet-100 rounded-full animate-pulse"></div>
-                        <div className="absolute inset-0 border-4 border-violet-600 border-t-transparent rounded-full animate-spin"></div>
-                        <div className="absolute inset-0 flex items-center justify-center">
-                            <BookOpen className="w-8 h-8 text-violet-600" />
-                        </div>
-                    </div>
-                    <p className="text-xl font-bold text-slate-900 tracking-tight animate-pulse">Creating your workspace...</p>
-                </div>
-            </div>
-        );
+        return <LoadingScreen title="Making space for your ideas" description="Your new workspace is coming together." />;
     }
 
     return (

@@ -1,3 +1,4 @@
+import LoadingScreen from "@/components/ui/LoadingScreen";
 import { useEditor, EditorContent, Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Collaboration from "@tiptap/extension-collaboration";
@@ -17,17 +18,11 @@ import { useEffect, useState, useCallback, memo, useRef, useMemo } from "react";
 const DEBOUNCE_DELAY = 1000;
 
 const EditorLoading = memo(() => (
-    <div className="flex flex-col items-center justify-center p-8 space-y-4 h-full">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-        <div className="text-center">
-            <p className="text-lg font-medium text-foreground">
-                Initializing editor...
-            </p>
-            <p className="text-sm text-muted-foreground mt-2">
-                Loading document content
-            </p>
-        </div>
-    </div>
+    <LoadingScreen
+        variant="panel"
+        title="Getting your page ready"
+        description="A little space for your next idea."
+    />
 ));
 
 interface CollaborativeEditorProps {

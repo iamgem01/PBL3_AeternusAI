@@ -1,5 +1,6 @@
+import LoadingScreen from "@/components/ui/LoadingScreen";
 import { useState, useMemo } from "react";
-import { Loader2, Trash2 } from "@/components/icons";
+import { Trash2 } from "@/components/icons";
 import Sidebar from "@/components/layout/sidebar/sidebar";
 import { CalendarHeader } from "@/components/Calendar/CalendarHeader";
 import { CalendarView } from "@/components/Calendar/CalendarView";
@@ -52,33 +53,12 @@ export default function CalendarPage() {
         []
     );
 
-    // Premium Loading State
     if (isLoading && events.length === 0) {
         return (
-            <div className="flex h-screen relative overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
-                    <div className="absolute inset-0 opacity-20">
-                        <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-blue-200 rounded-full mix-blend-multiply filter blur-2xl"></div>
-                        <div className="absolute top-1/3 right-1/4 w-64 h-64 bg-purple-200 rounded-full mix-blend-multiply filter blur-2xl"></div>
-                        <div className="absolute bottom-1/4 left-1/3 w-64 h-64 bg-pink-200 rounded-full mix-blend-multiply filter blur-2xl"></div>
-                    </div>
-                </div>
-
-                <div className="relative z-10 flex flex-col items-center justify-center w-full gap-6">
-                    <div className="relative">
-                        <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 opacity-20 absolute"></div>
-                        <div className="w-16 h-16 rounded-full bg-white/80 backdrop-blur-xl flex items-center justify-center relative z-10 shadow-lg">
-                            <Loader2 className="h-8 w-8 text-purple-600 animate-spin" />
-                        </div>
-                    </div>
-                    <div className="text-center">
-                        <h3 className="text-xl font-serif font-bold text-slate-800 mb-2">
-                            Loading Calendar
-                        </h3>
-                        <p className="text-slate-600 text-sm">Preparing your events...</p>
-                    </div>
-                </div>
-            </div>
+            <LoadingScreen
+                title="Making room for your plans"
+                description="Your events and reminders will be here in a moment."
+            />
         );
     }
 

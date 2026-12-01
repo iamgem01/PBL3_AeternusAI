@@ -1,3 +1,4 @@
+import LoadingScreen from "@/components/ui/LoadingScreen";
 
 import { useDocumentState } from "./useDocumentState";
 import { CollaborativeEditor } from "./CollaborativeEditor";
@@ -164,10 +165,11 @@ export default function DocumentPage() {
                         collapsed ? "ml-0" : "ml-0 md:ml-[var(--sidebar-width)]"
                     }`}
                 >
-                    <div className="flex flex-col items-center gap-4">
-                        <Loader2 className="animate-spin h-12 w-12 text-primary" />
-                        <span className="text-muted-foreground">Loading document...</span>
-                    </div>
+                    <LoadingScreen
+                        variant="panel"
+                        title="Opening your document"
+                        description="Bringing your words back into focus."
+                    />
                 </main>
             </div>
         );

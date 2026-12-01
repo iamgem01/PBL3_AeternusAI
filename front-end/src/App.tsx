@@ -1,3 +1,4 @@
+import LoadingScreen from "@/components/ui/LoadingScreen";
 import {
   BrowserRouter,
   Routes,
@@ -23,18 +24,6 @@ import CalendarPage from "@/pages/CalendarPage/CalendarPage";
 import NotificationsPage from "@/pages/NotificationsPage/NotificationsPage";
 import { useCalendarNotifications } from "@/hooks/useCalendarNotifications";
 import { Toaster } from "sonner";
-
-// Loading Component
-function LoadingScreen() {
-    return (
-        <div className="min-h-screen flex items-center justify-center bg-white">
-            <div className="text-center">
-                <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-                <p className="text-gray-600">Authenticating...</p>
-            </div>
-        </div>
-    );
-}
 
 // Protected Route Component
 function ProtectedRoute({ children }: { children: React.ReactNode }) {

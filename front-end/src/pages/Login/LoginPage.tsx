@@ -1,3 +1,4 @@
+import LoadingScreen from "@/components/ui/LoadingScreen";
 import {
 BookOpen,
 Lock,
@@ -132,20 +133,7 @@ const LoginPage: React.FC = () => {
     };
 
     if (loading) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-white z-[300] relative">
-                <div className="text-center">
-                    <div className="relative mx-auto">
-                        <div className="absolute inset-0 border-4 border-violet-200 rounded-full animate-pulse"></div>
-                        <div className="absolute inset-0 border-4 border-violet-600 border-t-transparent rounded-full animate-spin"></div>
-                        <div className="absolute inset-0 flex items-center justify-center">
-                            <BookOpen className="w-8 h-8 text-violet-600" />
-                        </div>
-                    </div>
-                    <p className="text-xl font-bold text-slate-700 tracking-tight animate-pulse">Accessing Aeternus...</p>
-                </div>
-            </div>
-        );
+        return <LoadingScreen title="Opening your workspace" description="Getting everything ready for a fresh start." />;
     }
 
     return (

@@ -1,0 +1,147 @@
+.aeternus-loading {
+    --loading-purple: #7864b9;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    overflow: hidden;
+    isolation: isolate;
+    color: #292438;
+    font-family: var(--font-ui, "Be Vietnam Pro", sans-serif);
+    background: #fcfbfe;
+}
+
+.aeternus-loading--page {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    min-height: 100dvh;
+    padding: 100px 24px 80px;
+    overflow-y: auto;
+    background:
+        radial-gradient(ellipse at 48% 43%, #eee8fa80 0%, transparent 48%),
+        radial-gradient(ellipse at 76% 80%, #fbeef750 0%, transparent 40%),
+        #fcfbfe;
+}
+
+.aeternus-loading__brand {
+    position: absolute;
+    top: 32px;
+    left: 40px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.7px;
+}
+
+.aeternus-loading__brand-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #e8e1f2;
+    border-radius: 11px;
+    color: var(--loading-purple);
+    background: #fff;
+}
+
+.aeternus-loading__brand-dot { color: #9580cd; }
+.aeternus-loading__content { position: relative; width: min(100%, 450px); text-align: center; }
+
+.aeternus-loading__illustration {
+    position: relative;
+    width: 188px;
+    height: 158px;
+    margin: 0 auto 35px;
+    animation: aeternus-loading-float 4.8s ease-in-out infinite;
+}
+
+.aeternus-loading__halo {
+    position: absolute;
+    inset: 9px -10px -16px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, #ded2f665, transparent 70%);
+}
+
+.aeternus-loading__paper {
+    position: absolute;
+    width: 76px;
+    height: 99px;
+    border: 1px solid #e8e2f1;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 8px 24px #66518d08;
+}
+
+.aeternus-loading__paper--back { top: 12px; left: 24px; transform: rotate(-16deg); background: #f4effb; }
+.aeternus-loading__paper--front { top: 3px; right: 25px; transform: rotate(13deg); padding: 20px 13px; }
+.aeternus-loading__paper--front span { display: block; height: 3px; margin-bottom: 9px; border-radius: 3px; background: #e9e2f4; }
+.aeternus-loading__paper--front span:first-child { width: 55%; background: #d9cced; }
+.aeternus-loading__paper--front span:last-child { width: 74%; }
+
+.aeternus-loading__book {
+    position: absolute;
+    top: 45px;
+    left: 48px;
+    display: grid;
+    place-items: center;
+    width: 94px;
+    height: 94px;
+    color: #fff;
+    border: 1px solid #ffffff80;
+    border-radius: 29px;
+    background: linear-gradient(145deg, #a18acc, #7864b9);
+    box-shadow: 0 14px 32px #7864b926, inset 0 1px 1px #ffffff35;
+    transform: rotate(-5deg);
+}
+
+.aeternus-loading__sparkle {
+    position: absolute;
+    right: 20px;
+    top: 102px;
+    display: grid;
+    place-items: center;
+    width: 37px;
+    height: 37px;
+    border: 1px solid #eee7f7;
+    border-radius: 13px;
+    background: #fff;
+    color: #a18acc;
+    box-shadow: 0 5px 16px #7864b90a;
+}
+
+.aeternus-loading__eyebrow { margin: 0 0 14px; color: #7d718b; font-size: 10px; font-weight: 500; letter-spacing: 1.6px; }
+.aeternus-loading__title { margin: 0; color: #332c43; font-size: clamp(22px, 3.5vw, 28px); font-weight: 500; line-height: 1.5; letter-spacing: -1px; }
+.aeternus-loading__title > span { color: #a18acc; }
+.aeternus-loading__description { max-width: 350px; margin: 11px auto 0; color: #7d718b; font-size: 13px; line-height: 1.9; }
+
+.aeternus-loading__track { width: 140px; height: 3px; margin: 29px auto 19px; overflow: hidden; border-radius: 8px; background: #eae3f3; }
+.aeternus-loading__track > span { display: block; width: 45%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #c6b6e2, #9277bd); animation: aeternus-loading-progress 2s ease-in-out infinite; }
+.aeternus-loading__wait { min-height: 36px; max-width: 320px; margin: 0 auto; color: #7d718b; font-size: 11px; line-height: 1.8; }
+.aeternus-loading__footer { position: absolute; bottom: 30px; margin: 0; color: #b6afc0; font-size: 10px; letter-spacing: 0.2px; }
+
+.aeternus-loading--panel { position: relative; min-height: 300px; height: 100%; padding: 40px 20px; border-radius: inherit; background: transparent; }
+.aeternus-loading--panel .aeternus-loading__illustration { margin-bottom: 20px; transform: scale(0.8); transform-origin: center bottom; }
+.aeternus-loading--panel .aeternus-loading__eyebrow { display: none; }
+.aeternus-loading--panel .aeternus-loading__title { font-size: 20px; letter-spacing: -0.5px; }
+.aeternus-loading--panel .aeternus-loading__description { font-size: 12px; }
+
+@keyframes aeternus-loading-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
+@keyframes aeternus-loading-progress { 0% { transform: translateX(-105%); } 100% { transform: translateX(330%); } }
+
+@media (max-width: 480px) {
+    .aeternus-loading__brand { top: 24px; left: 24px; font-size: 19px; }
+    .aeternus-loading__eyebrow { font-size: 9px; letter-spacing: 1.2px; }
+    .aeternus-loading__footer { bottom: 24px; }
+}
+
+@media (max-height: 640px) {
+    .aeternus-loading--page { padding: 76px 20px 28px; }
+    .aeternus-loading__footer { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .aeternus-loading__illustration, .aeternus-loading__track > span { animation: none; }
+    .aeternus-loading__track > span { width: 100%; background: #b6a4d2; }
+}
