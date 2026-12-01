@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
     getNoteById,
@@ -28,7 +28,13 @@ export const useDocumentState = () => {
         y: 0,
     });
 
-    const [isUpdating] = useState(false);
+    const [isUpdating, setIsUpdating] = useState(false);
+    const [saveStatus, setSaveStatus] = useState<"saved" | "saving" | "unsaved" | "error">("saved");
+    const editVersion = useRef(0);
+    const markUnsaved = useCallback(() => {
+        editVersion.current += 1;
+        setSaveStatus("unsaved");
+    }, []);
     const [isDeleting, setIsDeleting] = useState(false);
     const [isExporting, setIsExporting] = useState(false);
     const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -73,6 +79,9 @@ export const useDocumentState = () => {
     const handleUpdateNote = useCallback(
         async (newContent: string) => {
             if (!note || !id) return;
+            const savingVersion = editVersion.current;
+            setIsUpdating(true);
+            setSaveStatus("saving");
 
             try {
                 // 🔥 CRITICAL FIX: Route updates correctly based on sharing status
@@ -112,6 +121,7 @@ export const useDocumentState = () => {
                     });
                 }
 
+                if (savingVersion === editVersion.current) setSaveStatus("saved");
                 setNote((prev) =>
                     prev
                         ? {
@@ -122,8 +132,11 @@ export const useDocumentState = () => {
                         : null
                 );
             } catch (error: any) {
+                if (savingVersion === editVersion.current) setSaveStatus("error");
                 console.error("Failed to auto-save:", error);
-                // Don't throw - just log to avoid disrupting user experience
+                // Keep the editor usable while surfacing the failed save.
+            } finally {
+                setIsUpdating(false);
             }
         },
         [note, id]
@@ -197,6 +210,8 @@ export const useDocumentState = () => {
             toolbarPosition,
             setToolbarPosition,
             isUpdating,
+            saveStatus,
+            markUnsaved,
             isDeleting,
             isExporting,
             showDeleteConfirm,
@@ -217,6 +232,8 @@ export const useDocumentState = () => {
             showToolbar,
             toolbarPosition,
             isUpdating,
+            saveStatus,
+            markUnsaved,
             isDeleting,
             isExporting,
             showDeleteConfirm,

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"; // Thêm useEffect import
-import { X } from "lucide-react";
+import { X } from "@/components/icons";
 import { useNavigate } from "react-router-dom";
 import { getAllNotes } from "@/services/noteService";
 

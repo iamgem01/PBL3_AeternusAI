@@ -17,7 +17,7 @@ import {
   Sparkles,
   X,
   ChevronDown,
-} from "lucide-react";
+} from "@/components/icons";
 import { memo, useState, useEffect } from "react";
 import { AIBubbleMenu } from "../../components/editor/AIBubbleMenu"; // Import component mới
 
@@ -175,32 +175,35 @@ export const EditorToolbar = memo(({ editor }: EditorToolbarProps) => {
       }}
       disabled={disabled}
       title={title}
+      aria-label={title}
+      aria-pressed={active === undefined ? undefined : Boolean(active)}
+      onMouseDown={(event) => event.preventDefault()}
       type="button"
       className={`
-        relative p-2 rounded-md transition-all duration-200 flex items-center justify-center
+        relative shrink-0 p-2 rounded-md transition-all duration-200 flex items-center justify-center
         ${disabled ? "opacity-30 cursor-not-allowed" : "hover:bg-muted"}
         ${
           active
-            ? "bg-blue-100 text-blue-600 dark:bg-blue-900/50 dark:text-blue-400 ring-1 ring-blue-200 dark:ring-blue-800 shadow-sm scale-105 z-10"
+            ? "bg-violet-100/70 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300"
             : "text-muted-foreground hover:text-foreground"
         }
       `}
     >
-      <Icon size={18} strokeWidth={active ? 2.5 : 2} />
+      <Icon size={18} strokeWidth={active ? 1.8 : 1.5} />
     </button>
   );
 
   return (
     <>
-      <div className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="flex items-center gap-1 px-4 py-2 flex-wrap">
+      <div className="document-toolbar relative z-20 min-w-0 shrink-0 border-b border-border bg-card">
+        <div role="toolbar" aria-label="Document formatting" className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-2.5 sm:px-6">
           {/* AI Button - Notion Style */}
           <button
             onClick={handleAIClick}
             disabled={!selectionState.hasSelection}
             className={`
               flex items-center gap-2 px-3 py-1.5 rounded-md font-medium text-sm
-              transition-all duration-200 mr-2
+              transition-all duration-200 shrink-0
               ${
                 selectionState.hasSelection
                   ? "bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white hover:shadow-lg hover:scale-105 active:scale-95"
@@ -217,29 +220,32 @@ export const EditorToolbar = memo(({ editor }: EditorToolbarProps) => {
             <span>AI</span>
           </button>
 
-          <div className="w-px h-5 bg-border mx-1" />
 
-          <ToolButton
-            icon={Undo}
-            onClick={() => editor.chain().focus().undo().run()}
-            disabled={!selectionState.canUndo}
-            title="Undo (Ctrl+Z)"
-          />
-          <ToolButton
-            icon={Redo}
-            onClick={() => editor.chain().focus().redo().run()}
-            disabled={!selectionState.canRedo}
-            title="Redo (Ctrl+Y)"
-          />
 
-          <div className="w-px h-5 bg-border mx-1" />
+          <div role="group" aria-label="History" className="flex shrink-0 items-center gap-0.5 rounded-lg border border-border/40 bg-muted/20 p-0.5">
+            <ToolButton
+              icon={Undo}
+              onClick={() => editor.chain().focus().undo().run()}
+              disabled={!selectionState.canUndo}
+              title="Undo (Ctrl+Z)"
+            />
+            <ToolButton
+              icon={Redo}
+              onClick={() => editor.chain().focus().redo().run()}
+              disabled={!selectionState.canRedo}
+              title="Redo (Ctrl+Y)"
+            />
+          </div>
+
+
 
           {/* HEADING DROPDOWN */}
-          <div className="relative group">
+          <div className="relative shrink-0 rounded-lg border border-border/40 bg-muted/20 p-0.5">
             <select
+              aria-label="Text style"
               value={selectionState.headingLevel}
               onChange={handleHeadingChange}
-              className="appearance-none pl-2 pr-8 py-1.5 text-sm border border-transparent hover:bg-muted rounded-md bg-transparent text-foreground cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/20 font-medium w-32 transition-colors"
+              className="appearance-none pl-2 pr-8 py-1.5 text-sm border border-transparent hover:bg-muted rounded-md bg-transparent text-foreground cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/20 font-medium w-28 transition-colors"
             >
               <option value="paragraph">Paragraph</option>
               <option value="1">Heading 1</option>
@@ -252,84 +258,87 @@ export const EditorToolbar = memo(({ editor }: EditorToolbarProps) => {
             />
           </div>
 
-          <div className="w-px h-5 bg-border mx-1" />
+
 
           {/* BASIC FORMATTING */}
-          <ToolButton
-            icon={Bold}
-            onClick={() => editor.chain().focus().toggleBold().run()}
-            active={selectionState.isBold}
-            title="Bold (Ctrl+B)"
-          />
-          <ToolButton
-            icon={Italic}
-            onClick={() => editor.chain().focus().toggleItalic().run()}
-            active={selectionState.isItalic}
-            title="Italic (Ctrl+I)"
-          />
-          <ToolButton
-            icon={Underline}
-            onClick={() => editor.chain().focus().toggleUnderline().run()}
-            active={selectionState.isUnderline}
-            title="Underline (Ctrl+U)"
-          />
-          <ToolButton
-            icon={Strikethrough}
-            onClick={() => editor.chain().focus().toggleStrike().run()}
-            active={selectionState.isStrike}
-            title="Strikethrough"
-          />
-          <ToolButton
-            icon={Code}
-            onClick={() => editor.chain().focus().toggleCode().run()}
-            active={selectionState.isCode}
-            title="Code"
-          />
+          <div role="group" aria-label="Text formatting" className="flex shrink-0 items-center gap-0.5 rounded-lg border border-border/40 bg-muted/20 p-0.5">
+            <ToolButton
+              icon={Bold}
+              onClick={() => editor.chain().focus().toggleBold().run()}
+              active={selectionState.isBold}
+              title="Bold (Ctrl+B)"
+            />
+            <ToolButton
+              icon={Italic}
+              onClick={() => editor.chain().focus().toggleItalic().run()}
+              active={selectionState.isItalic}
+              title="Italic (Ctrl+I)"
+            />
+            <ToolButton
+              icon={Underline}
+              onClick={() => editor.chain().focus().toggleUnderline().run()}
+              active={selectionState.isUnderline}
+              title="Underline (Ctrl+U)"
+            />
+            <ToolButton
+              icon={Strikethrough}
+              onClick={() => editor.chain().focus().toggleStrike().run()}
+              active={selectionState.isStrike}
+              title="Strikethrough"
+            />
+            <ToolButton
+              icon={Code}
+              onClick={() => editor.chain().focus().toggleCode().run()}
+              active={selectionState.isCode}
+              title="Code"
+            />
+          </div>
 
-          <div className="w-px h-5 bg-border mx-1" />
+
 
           {/* LISTS */}
-          <ToolButton
-            icon={List}
-            onClick={() => handleList("bullet")}
-            active={selectionState.isBulletList}
-            title="Bullet List"
-          />
-          <ToolButton
-            icon={ListOrdered}
-            onClick={() => handleList("ordered")}
-            active={selectionState.isOrderedList}
-            title="Numbered List"
-          />
-          <ToolButton
-            icon={Quote}
-            onClick={() => editor.chain().focus().toggleBlockquote().run()}
-            active={selectionState.isBlockquote}
-            title="Quote"
-          />
+          <div role="group" aria-label="Lists and quotes" className="flex shrink-0 items-center gap-0.5 rounded-lg border border-border/40 bg-muted/20 p-0.5">
+            <ToolButton
+              icon={List}
+              onClick={() => handleList("bullet")}
+              active={selectionState.isBulletList}
+              title="Bullet List"
+            />
+            <ToolButton
+              icon={ListOrdered}
+              onClick={() => handleList("ordered")}
+              active={selectionState.isOrderedList}
+              title="Numbered List"
+            />
+            <ToolButton
+              icon={Quote}
+              onClick={() => editor.chain().focus().toggleBlockquote().run()}
+              active={selectionState.isBlockquote}
+              title="Quote"
+            />
+          </div>
 
-          <div className="w-px h-5 bg-border mx-1" />
 
-          <ToolButton
-            icon={AlignLeft}
-            onClick={() => handleAlign("left")}
-            active={selectionState.align === "left"}
-            title="Align Left"
-          />
-          <ToolButton
-            icon={AlignCenter}
-            onClick={() => handleAlign("center")}
-            active={selectionState.align === "center"}
-            title="Align Center"
-          />
-          <ToolButton
-            icon={AlignRight}
-            onClick={() => handleAlign("right")}
-            active={selectionState.align === "right"}
-            title="Align Right"
-          />
 
-          <div className="w-px h-5 bg-border mx-1" />
+          <div role="group" aria-label="Alignment" className="flex shrink-0 items-center gap-0.5 rounded-lg border border-border/40 bg-muted/20 p-0.5">
+            <ToolButton
+              icon={AlignLeft}
+              onClick={() => handleAlign("left")}
+              active={selectionState.align === "left"}
+              title="Align Left"
+            />
+            <ToolButton
+              icon={AlignCenter}
+              onClick={() => handleAlign("center")}
+              active={selectionState.align === "center"}
+              title="Align Center"
+            />
+            <ToolButton
+              icon={AlignRight}
+              onClick={() => handleAlign("right")}
+              active={selectionState.align === "right"}
+              title="Align Right"
+            />
 
           {/* COLOR PICKER */}
           <div className="relative">
@@ -345,7 +354,7 @@ export const EditorToolbar = memo(({ editor }: EditorToolbarProps) => {
                   className="fixed inset-0 z-40"
                   onClick={() => setShowColorPicker(false)}
                 />
-                <div className="absolute top-full right-0 mt-2 p-3 bg-popover border border-border rounded-lg shadow-xl flex gap-2 z-50 animate-in fade-in zoom-in-95 duration-200">
+                <div className="absolute top-full right-0 mt-2 w-44 p-3 bg-popover border border-border rounded-lg shadow-xl grid grid-cols-5 gap-2 z-50 animate-in fade-in zoom-in-95 duration-200">
                   {colors.map((color) => (
                     <button
                       key={color}
@@ -365,6 +374,7 @@ export const EditorToolbar = memo(({ editor }: EditorToolbarProps) => {
                 </div>
               </>
             )}
+          </div>
           </div>
         </div>
       </div>

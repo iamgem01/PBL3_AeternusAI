@@ -1,4 +1,4 @@
-import { Calendar, Clock } from 'lucide-react';
+import { Calendar, Clock } from "@/components/icons";
 import { useState } from 'react';
 
 interface CalendarEvent {

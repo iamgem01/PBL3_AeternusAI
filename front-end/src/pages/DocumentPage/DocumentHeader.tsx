@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Star, Download, Trash2 } from 'lucide-react';
+import { ArrowLeft, Star, Download, Trash2 } from "@/components/icons";
 import { formatDate } from './documentUtils';
 import type { Note } from './documentTypes';
 

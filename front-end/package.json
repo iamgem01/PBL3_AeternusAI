@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "predev": "npm run tailwind:init",
-    "tailwind:init": "tailwindcss init -p"
+    "tailwind:init": "tailwindcss init -p",
+    "icons:generate": "node scripts/generate-fluent-icons.mjs"
   },
   "dependencies": {
     "@lottiefiles/react-lottie-player": "^3.6.0",
@@ -19,10 +20,8 @@
     "@radix-ui/react-slot": "^1.2.3",
     "@radix-ui/react-switch": "^1.2.6",
     "@radix-ui/react-tabs": "^1.1.13",
-    "@react-icons/all-files": "^4.1.0",
     "@react-oauth/google": "^0.12.2",
     "@react-three/fiber": "^9.4.0",
-    "@ridemountainpig/svgl-react": "^1.0.13",
     "@stomp/stompjs": "^7.2.1",
     "@tiptap/core": "^2.27.1",
     "@tiptap/extension-collaboration": "^2.27.1",
@@ -43,10 +42,8 @@
     "date-fns": "^4.1.0",
     "express": "^5.1.0",
     "framer-motion": "^12.23.24",
-    "ionicons": "^8.0.13",
     "jsonwebtoken": "^9.0.2",
     "lodash": "^4.17.21",
-    "lucide-react": "^0.548.0",
     "marked": "^17.0.1",
     "motion": "^12.23.24",
     "multer": "^2.0.2",
@@ -55,7 +52,6 @@
     "passport-google-oauth20": "^2.0.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
-    "react-icons": "^5.5.0",
     "react-is": "^19.2.0",
     "react-markdown": "^10.1.0",
     "react-router-dom": "^7.9.5",
@@ -76,6 +72,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.36.0",
+    "@fluentui/svg-icons": "1.1.347",
     "@tailwindcss/nesting": "^0.0.0-insiders.565cd3e",
     "@types/marked": "^5.0.2",
     "@types/multer": "^2.0.0",

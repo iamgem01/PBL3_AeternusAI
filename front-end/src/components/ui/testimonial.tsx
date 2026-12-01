@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from "framer-motion";
-import { Sun, Moon } from 'lucide-react';
+import { Sun, Moon } from "@/components/icons";
 
 interface Testimonial {
     text: string;

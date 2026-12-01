@@ -1,5 +1,5 @@
 import React from  'react';
-import { Database, Activity, Clock, UserPlus, Edit, Trash2, Search, Download, TrendingUp, HardDrive, Eye, Ban, CheckCircle2 } from 'lucide-react';
+import { Database, Activity, Clock, UserPlus, Edit, Trash2, Search, Download, TrendingUp, HardDrive, Eye, Ban, CheckCircle2 } from "@/components/icons";
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';

@@ -1,3 +1,4 @@
+import { X } from "@/components/icons";
 import { useState, useEffect } from "react";
 import { getTrashItems, restoreFromTrash, permanentDelete } from "@/services";
 import { useAuth } from "@/context/AuthContext";
@@ -145,19 +146,7 @@ export default function TrashModal({ isOpen, onClose }: TrashModalProps) {
                             onClick={onClose}
                             className="p-2 hover:bg-muted rounded-lg transition-colors text-muted-foreground hover:text-foreground"
                         >
-                            <svg
-                                className="w-5 h-5"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M6 18L18 6M6 6l12 12"
-                                />
-                            </svg>
+                            <X className="w-5 h-5" />
                         </button>
                     </div>
                 </div>

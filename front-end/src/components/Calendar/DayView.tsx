@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Clock, MapPin, Plus, Sparkles, ChevronRight } from 'lucide-react';
+import { Clock, MapPin, Plus, Sparkles, ChevronRight } from "@/components/icons";
 import { motion, AnimatePresence } from 'framer-motion';
 
 // --- Types ---

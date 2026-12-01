@@ -31,8 +31,11 @@ import {
     Infinity as InfinityIcon,
     Check,
     Activity,
-} from 'lucide-react';
-import { FaPen, FaSyncAlt, FaUsers } from 'react-icons/fa';
+    FaPen,
+    FaSyncAlt,
+    FaUsers,
+} from "@/components/icons";
+
 import { Button } from '@/components/ui/button';
 import "./style.css";
 import  {LogoCloud} from '@/components/ui/logo-cloud-4';

@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { User } from 'lucide-react';
+import { User } from "@/components/icons";
 
 interface PresenceUser {
   id: string;

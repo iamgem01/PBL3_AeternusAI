@@ -1,5 +1,5 @@
 import React from "react";
-import { Bold, Italic, Underline, Code, Link, Type, Palette } from "lucide-react";
+import { Bold, Italic, Underline, Code, Link, Type, Palette } from "@/components/icons";
 import type { Annotation } from "./types";
 
 const ICONS: Record<keyof Annotation, React.ElementType> = {

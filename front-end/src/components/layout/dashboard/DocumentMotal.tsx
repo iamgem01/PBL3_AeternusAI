@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { X } from "@/components/icons";
 import DocumentBlock from "@/components/ui/documentBlock";
 import type { DocumentBlockType } from "@/data/documentContent";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { X, Building2, Apple, Chrome, User, Building } from "lucide-react";
+import { X, Building2, Apple, Chrome, User, Building } from "@/components/icons";
 
 interface CreateWorkspaceModalProps {
     isOpen: boolean;

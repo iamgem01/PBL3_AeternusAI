@@ -35,6 +35,7 @@ interface CollaborativeEditorProps {
     isShared: boolean;
     initialContent?: string;
     onContentChange?: (content: string) => void;
+    onDirty?: () => void;
 }
 
 export const CollaborativeEditor = memo(
@@ -43,8 +44,10 @@ export const CollaborativeEditor = memo(
          isShared,
          initialContent,
          onContentChange,
+         onDirty,
      }: CollaborativeEditorProps) => {
         // ✅ FIXED: Đảm bảo thứ tự hook ổn định
+        const [counts, setCounts] = useState({ words: 0, characters: 0 });
         const [isEditorReady, setIsEditorReady] = useState(false);
         const [connectionStatus, setConnectionStatus] = useState<
             "connecting" | "connected" | "disconnected" | "offline"
@@ -151,6 +154,7 @@ export const CollaborativeEditor = memo(
                 content: initialContent,
                 immediatelyRender: false,
                 onUpdate: ({ editor }) => {
+                    onDirty?.();
                     handleContentChange(editor.getHTML());
                 },
                 onCreate: ({ editor }) => {
@@ -228,7 +232,7 @@ export const CollaborativeEditor = memo(
                 editorProps: {
                     attributes: {
                         class:
-                            "prose prose-lg max-w-none min-h-[600px] focus:outline-none px-8 py-12 mx-auto",
+                            "document-prose prose min-w-0 max-w-none min-h-[55vh] focus:outline-none",
                     },
                 },
             },
@@ -302,6 +306,17 @@ export const CollaborativeEditor = memo(
             collaborationReady,
         ]);
 
+        useEffect(() => {
+            if (!editor) return;
+            const updateCounts = () => {
+                const text = editor.getText({ blockSeparator: " " });
+                setCounts({ words: text.trim() ? text.trim().split(/\s+/u).length : 0, characters: text.length });
+            };
+            updateCounts();
+            editor.on("update", updateCounts);
+            return () => { editor.off("update", updateCounts); };
+        }, [editor]);
+
         // Cleanup effect
         useEffect(
             () => () => {
@@ -353,7 +368,7 @@ export const CollaborativeEditor = memo(
         };
 
         return (
-            <div className="flex flex-col h-full bg-background">
+            <div className="document-editor flex h-full min-h-0 min-w-0 flex-col bg-background">
                 {/* ✅ FIXED: Chỉ hiển thị presence, BỎ typing indicator */}
                 {isShared && users.length > 0 && (
                     <div className="border-b border-border bg-blue-50 dark:bg-blue-900/20">
@@ -363,8 +378,8 @@ export const CollaborativeEditor = memo(
 
                 <EditorToolbar editor={editor} />
 
-                <div className="flex-1 overflow-auto relative">
-                    <div className="max-w-4xl mx-auto relative">
+                <div className="document-canvas relative min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain">
+                    <div className="document-paper relative mx-auto w-full min-w-0">
                         {/* ✅ Overlays với vibrant colors */}
                         {isShared && editor && cursorUsers.length > 0 && (
                             <>
@@ -373,13 +388,13 @@ export const CollaborativeEditor = memo(
                             </>
                         )}
 
-                        <EditorContent editor={editor} />
+                        <EditorContent className="min-w-0" editor={editor} />
                     </div>
                 </div>
 
-                <div className="border-t border-border bg-muted/30 px-6 py-2">
-                    <div className="flex justify-between items-center text-xs text-muted-foreground">
-                        <div className="flex items-center gap-4">
+                <div className="shrink-0 border-t border-border bg-muted/30 px-4 py-2 sm:px-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <span>
                 {isShared ? "🟢 Collaborative Mode" : "🔵 Local Mode"}
               </span>
@@ -399,7 +414,7 @@ export const CollaborativeEditor = memo(
                             )}
                         </div>
                         <span>
-              {editor.storage.characterCount?.characters() || 0} characters
+              {counts.words.toLocaleString()} words <span aria-hidden="true" className="mx-2">/</span> {counts.characters.toLocaleString()} characters
             </span>
                     </div>
                 </div>

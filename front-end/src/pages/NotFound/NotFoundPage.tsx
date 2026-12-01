@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Home, ArrowLeft, Sparkles } from "lucide-react";
+import { Home, ArrowLeft, Sparkles } from "@/components/icons";
 import { motion, useAnimation } from "framer-motion";
 
 const DinoIcon = () => {

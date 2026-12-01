@@ -2,8 +2,8 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 
-export default defineConfig({
-    base: '/PBL3_AeternusAI/',
+export default defineConfig(({ command }) => ({
+    base: command === 'build' ? '/PBL3_AeternusAI/' : '/',
     plugins: [
         react({
             babel: {
@@ -34,4 +34,4 @@ export default defineConfig({
             },
         },
     }
-})
+}))

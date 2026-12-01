@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "@/components/layout/sidebar/sidebar";
-import { ArrowLeft, Loader2, Check, Type } from "lucide-react";
+import { ArrowLeft, Loader2, Check, Type } from "@/components/icons";
 import { createNote, updateNote } from "@/services";
 
 export default function NotePage() {
@@ -114,17 +114,17 @@ export default function NotePage() {
   };
 
   return (
-    <div className="flex h-screen bg-gray-50">
+    <div className="flex h-dvh min-h-0 w-full overflow-hidden bg-gray-50">
       <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
       <main
-        className={`transition-all duration-300 flex-1 overflow-y-auto ${
-          collapsed ? "ml-20" : "ml-64"
+        className={`transition-all duration-300 min-w-0 min-h-0 flex-1 overflow-y-auto ${
+          collapsed ? "ml-0" : "ml-0 md:ml-[var(--sidebar-width)]"
         }`}
       >
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
+        <div className={`sticky top-0 z-20 border-b border-gray-200 bg-white px-4 py-4 sm:px-6 ${collapsed ? "pl-16 sm:pl-20" : ""}`}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
               <button
                 onClick={handleBack}
                 className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
@@ -141,8 +141,8 @@ export default function NotePage() {
             </div>
 
             {/* Save Status Indicator */}
-            <div className="flex items-center gap-4">
-              <div className="text-sm text-gray-500">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="shrink-0 text-sm text-gray-500">
                 {noteId ? `ID: ${noteId.slice(-8)}` : "Draft"}
               </div>
               {saveStatus === "saving" && (
@@ -167,7 +167,7 @@ export default function NotePage() {
         </div>
 
         {/* Content */}
-        <div className="max-w-4xl mx-auto p-6">
+        <div className="mx-auto w-full min-w-0 p-4 sm:p-6">
           {error && (
             <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
               <p className="text-red-600">{error}</p>
@@ -176,14 +176,14 @@ export default function NotePage() {
 
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
             {/* Title Input */}
-            <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-white">
+            <div className="border-b border-gray-200 bg-gradient-to-r from-gray-50 to-white p-5 sm:p-6">
               <input
                 ref={titleRef}
                 type="text"
                 placeholder="Enter your note title here..."
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full text-3xl font-bold text-gray-900 placeholder-gray-300 border-none outline-none focus:ring-0 p-0 bg-transparent"
+                className="min-w-0 w-full text-2xl sm:text-3xl font-bold text-gray-900 placeholder-gray-300 border-none outline-none focus:ring-0 p-0 bg-transparent"
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();
@@ -196,9 +196,9 @@ export default function NotePage() {
             {/* Content Input */}
             <div className="relative">
               {/* Line numbers (optional) */}
-              <div className="absolute left-0 top-0 bottom-0 w-12 bg-gray-50 border-r border-gray-200 flex flex-col items-center py-6 text-xs text-gray-400 font-mono select-none">
+              <div className="absolute left-0 top-0 bottom-0 w-12 overflow-hidden bg-gray-50 border-r border-gray-200 flex flex-col items-center py-6 text-xs text-gray-400 font-mono select-none">
                 {content.split("\n").map((_, index) => (
-                  <div key={index} className="leading-6 h-6 flex items-center">
+                  <div key={index} className="shrink-0 leading-6 h-6 flex items-center">
                     {index + 1}
                   </div>
                 ))}
@@ -208,7 +208,7 @@ export default function NotePage() {
                   (_, index) => (
                     <div
                       key={`empty-${index}`}
-                      className="leading-6 h-6 flex items-center opacity-30"
+                      className="shrink-0 leading-6 h-6 flex items-center opacity-30"
                     >
                       {content.split("\n").length + index + 1}
                     </div>
@@ -218,6 +218,11 @@ export default function NotePage() {
 
               <textarea
                 ref={contentRef}
+                aria-label="Note content"
+                onScroll={(event) => {
+                  const gutter = event.currentTarget.previousElementSibling;
+                  if (gutter) gutter.scrollTop = event.currentTarget.scrollTop;
+                }}
                 placeholder="Start writing your note...
 
 Tips:
@@ -228,7 +233,7 @@ Tips:
                 onChange={(e) => setContent(e.target.value)}
                 className="w-full min-h-[500px] text-gray-700 placeholder-gray-400 border-none outline-none focus:ring-0 p-6 pl-16 resize-none font-mono text-sm leading-6 bg-white"
                 style={{
-                  lineHeight: "1.5",
+                  lineHeight: "24px",
                   tabSize: 4,
                   whiteSpace: "pre-wrap",
                   wordWrap: "break-word",
@@ -239,7 +244,7 @@ Tips:
           </div>
 
           {/* Footer */}
-          <div className="mt-6 flex justify-between items-center text-sm text-gray-500">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500 sm:text-sm">
             <div>
               Lines: {content.split("\n").length} | Characters: {content.length}{" "}
               | Words: {content.trim() ? content.trim().split(/\s+/).length : 0}

@@ -5,7 +5,7 @@ import {
     BookOpen, GraduationCap, Briefcase, Palette, PenTool,
     Terminal, Heart, Target, Library, Stars, Zap, Coffee,
     Lightbulb, ChevronLeft, ArrowRight, Check
-} from "lucide-react";
+} from "@/components/icons";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 

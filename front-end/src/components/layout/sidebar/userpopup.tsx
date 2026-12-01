@@ -11,12 +11,12 @@ import {
   Users,
   UserPlus,
   Crown,
-} from "lucide-react";
+} from "@/components/icons";
+import UserAvatar from "@/components/ui/UserAvatar";
+import { useAuth } from "@/context/AuthContext";
 import CreateWorkspaceModal from "@/components/modals/CreateWorkspaceMotal";
 import {
-  getCurrentUser,
   logout,
-  getUserInitials,
   hasRole,
 } from "@/utils/authUtils";
 
@@ -29,11 +29,11 @@ export function UserMenu({ collapsed = false }: UserMenuProps) {
   const [openCreate, setOpenCreate] = useState(false);
   const [menuPosition, setMenuPosition] = useState<"left" | "right">("right");
   const menuRef = useRef<HTMLDivElement>(null);
-  const avatarRef = useRef<HTMLDivElement>(null);
+  const avatarRef = useRef<HTMLButtonElement>(null);
   const navigate = useNavigate();
 
-  // Get current user from auth utils
-  const user = getCurrentUser();
+  // Subscribe to the authenticated user so profile changes render immediately.
+  const { user } = useAuth();
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -46,8 +46,15 @@ export function UserMenu({ collapsed = false }: UserMenuProps) {
         setOpen(false);
       }
     }
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
   }, []);
 
   useEffect(() => {
@@ -123,23 +130,18 @@ export function UserMenu({ collapsed = false }: UserMenuProps) {
   const isModerator = hasRole("moderator");
 
   return (
-    <div className="relative font-inter flex items-center gap-2 w-full">
+    <div className="relative font-inter flex items-center gap-3 w-full">
       {/* Avatar */}
-      <div
+      <button
+        type="button"
+        aria-label="Open user menu"
+        aria-expanded={open}
         ref={avatarRef}
-        className="w-8 h-8 bg-indigo-200 rounded-full flex items-center justify-center font-bold text-indigo-800 cursor-pointer hover:bg-indigo-300 transition-colors flex-shrink-0"
+        className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
         onClick={() => setOpen(!open)}
       >
-        {user.avatar ? (
-          <img
-            src={user.avatar}
-            alt={user.name}
-            className="w-8 h-8 rounded-full object-cover"
-          />
-        ) : (
-          getUserInitials(user.name)
-        )}
-      </div>
+        <UserAvatar src={user.avatar} name={user.name} />
+      </button>
 
       {/* User Info - Hidden when collapsed */}
       {!collapsed && (
@@ -170,17 +172,7 @@ export function UserMenu({ collapsed = false }: UserMenuProps) {
           {/* Header với user info đầy đủ */}
           <div className="mb-3 pb-3 border-b border-gray-200">
             <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 bg-indigo-200 rounded-full flex items-center justify-center font-bold text-indigo-800">
-                {user.avatar ? (
-                  <img
-                    src={user.avatar}
-                    alt={user.name}
-                    className="w-10 h-10 rounded-full object-cover"
-                  />
-                ) : (
-                  getUserInitials(user.name)
-                )}
-              </div>
+              <UserAvatar src={user.avatar} name={user.name} />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <p className="text-sm font-semibold text-gray-900 truncate">

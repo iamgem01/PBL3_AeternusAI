@@ -1,4 +1,4 @@
-import { Calendar, Sparkles } from 'lucide-react';
+import { Calendar, Sparkles } from "@/components/icons";
 import { motion } from 'framer-motion';
 import { EventCard } from './EventCard';
 import { cn } from '@/lib/utils';

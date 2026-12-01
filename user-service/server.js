@@ -151,6 +151,8 @@ passport.use(
                     }
                 }
 
+                // Refresh the photo for returning Google users as well as linked accounts.
+                user.avatar = profile.photos?.[0]?.value || user.avatar;
                 user.lastLogin = new Date();
                 await user.save();
 

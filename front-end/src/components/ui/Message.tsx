@@ -3,7 +3,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 import rehypeRaw from "rehype-raw";
-import { Sparkles, Copy, RotateCw, File, FileText, Check } from "lucide-react";
+import { Sparkles, Copy, RotateCw, File, FileText, Check } from "@/components/icons";
 import type { MessageItem } from "../ui/sidebar";
 
 interface MessageProps {

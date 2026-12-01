@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { Clock, ChevronLeft, ChevronRight, FileText, Star, Plus } from "lucide-react";
+import { Clock, ChevronLeft, ChevronRight, FileText, Star, Plus } from "@/components/icons";
 import { useNavigate } from "react-router-dom";
 import { getAllNotes } from "@/services/noteService";
 

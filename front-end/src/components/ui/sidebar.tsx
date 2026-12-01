@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Plus, Search, Trash2 } from "lucide-react";
+import { Plus, Search, Trash2 } from "@/components/icons";
 
 export interface FileAttachment {
     name: string;

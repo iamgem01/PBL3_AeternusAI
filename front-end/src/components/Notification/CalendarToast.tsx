@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { X, Calendar, MapPin } from "lucide-react";
+import { X, Calendar, MapPin } from "@/components/icons";
 import { useNavigate } from "react-router-dom";
 import {
     getAllNotifications,

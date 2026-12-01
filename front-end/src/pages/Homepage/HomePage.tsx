@@ -16,8 +16,8 @@ export default function HomePage() {
             <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
 
             <main
-                className={`relative z-10 flex-1 h-screen transition-all duration-500 cubic-bezier(0.4, 0, 0.2, 1) ${
-                    collapsed ? "ml-0" : "ml-[250px]"
+                className={`relative z-10 min-w-0 flex-1 h-dvh transition-all duration-500 cubic-bezier(0.4, 0, 0.2, 1) ${
+                    collapsed ? "ml-0" : "ml-0 md:ml-[var(--sidebar-width)]"
                 }`}
             >
                 <div className="h-full w-full">

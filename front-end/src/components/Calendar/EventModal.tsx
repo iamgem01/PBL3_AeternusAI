@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { X, Calendar, Clock, MapPin, AlignLeft, Trash2, Sparkles, Check } from "lucide-react";
+import { X, Calendar, Clock, MapPin, AlignLeft, Trash2, Sparkles, Check } from "@/components/icons";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface CalendarEvent {

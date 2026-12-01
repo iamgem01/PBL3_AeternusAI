@@ -1,3 +1,4 @@
+import { AlignLeft, Bold, ChevronDown, Code, FontSize, Home, Info, Italic, Link, List, MessageSquare, MoreHorizontal, Palette, Sparkles, Strikethrough, Underline } from "@/components/icons";
 
 export const Tool = () => {
   return (
@@ -10,24 +11,7 @@ export const Tool = () => {
           Explain
         </div>
         <div className="absolute top-2 left-[7px] w-4 h-4 opacity-[0.81]">
-          <svg className="w-full h-full" viewBox="0 0 16 16" fill="none">
-            <circle
-              cx="8"
-              cy="8"
-              r="6.5"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            />
-            <text
-              x="8"
-              y="11"
-              textAnchor="middle"
-              className="text-[10px] font-bold"
-              fill="currentColor"
-            >
-              i
-            </text>
-          </svg>
+          <Info className="w-full h-full" />
         </div>
       </button>
 
@@ -37,13 +21,7 @@ export const Tool = () => {
           Ask AI
         </div>
         <div className="absolute top-[9px] left-[6px] w-3.5 h-3.5 opacity-[0.59]">
-          <svg className="w-full h-full" viewBox="0 0 14 14" fill="none">
-            <path
-              d="M7 1L9 5L13 7L9 9L7 13L5 9L1 7L5 5L7 1Z"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            />
-          </svg>
+          <Sparkles className="w-full h-full" />
         </div>
       </button>
 
@@ -53,14 +31,7 @@ export const Tool = () => {
           Comment
         </div>
         <div className="absolute top-2 left-2.5 w-4 h-4">
-          <svg className="w-full h-full" viewBox="0 0 16 16" fill="none">
-            <path
-              d="M2 2h12v9H5l-3 3V2z"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              fill="none"
-            />
-          </svg>
+          <MessageSquare className="w-full h-full" />
         </div>
       </button>
 
@@ -73,9 +44,7 @@ export const Tool = () => {
           Text
         </div>
         <div className="absolute top-[10px] left-[46px] w-3 h-3">
-          <svg className="w-full h-full" viewBox="0 0 12 12" fill="none">
-            <path d="M3 5L6 8L9 5" stroke="currentColor" strokeWidth="1.5" />
-          </svg>
+          <ChevronDown className="w-full h-full" />
         </div>
       </button>
 
@@ -83,44 +52,32 @@ export const Tool = () => {
       <div className="absolute top-[7px] left-[397px] flex items-center space-x-0">
         {/* Bold */}
         <button className="w-8 h-8 flex items-center justify-center rounded hover:bg-gray-100 transition-colors">
-          <span className="text-gray-700 text-sm font-bold">B</span>
+          <Bold size={16} className="text-gray-700" />
         </button>
 
         {/* Italic */}
         <button className="w-8 h-8 flex items-center justify-center rounded hover:bg-gray-100 transition-colors">
-          <span className="text-gray-700 text-sm font-semibold italic">I</span>
+          <Italic size={16} className="text-gray-700" />
         </button>
 
         {/* Underline */}
         <button className="w-8 h-8 flex items-center justify-center rounded bg-white hover:bg-gray-100 transition-colors">
-          <span className="text-gray-700 text-sm">U̲</span>
+          <Underline size={16} className="text-gray-700" />
         </button>
 
         {/* Strikethrough */}
         <button className="w-8 h-8 flex items-center justify-center rounded hover:bg-gray-100 transition-colors">
-          <span className="text-gray-700 text-sm line-through">S</span>
+          <Strikethrough size={16} className="text-gray-700" />
         </button>
 
         {/* Code */}
         <button className="w-8 h-8 flex items-center justify-center rounded hover:bg-gray-100 transition-colors">
-          <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none">
-            <path
-              d="M4 8h8M6 4l-2 4 2 4M10 4l2 4-2 4"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            />
-          </svg>
+          <Code className="w-4 h-4" />
         </button>
 
         {/* Link */}
         <button className="w-8 h-8 flex items-center justify-center rounded hover:bg-gray-100 transition-colors">
-          <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none">
-            <path
-              d="M6 10L10 6M8 4H11V7M5 12H8V9"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            />
-          </svg>
+          <Link className="w-4 h-4" />
         </button>
       </div>
 
@@ -131,74 +88,34 @@ export const Tool = () => {
       <div className="absolute top-[7px] left-[555px] flex items-center space-x-0">
         {/* Align Left */}
         <button className="w-8 h-8 flex items-center justify-center rounded hover:bg-gray-100 transition-colors">
-          <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none">
-            <path
-              d="M2 4h12M2 8h8M2 12h10"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            />
-          </svg>
+          <AlignLeft className="w-4 h-4" />
         </button>
 
         {/* Bullet List */}
         <button className="w-8 h-8 flex items-center justify-center rounded hover:bg-gray-100 transition-colors">
-          <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none">
-            <circle cx="3" cy="4" r="1" fill="currentColor" />
-            <circle cx="3" cy="8" r="1" fill="currentColor" />
-            <circle cx="3" cy="12" r="1" fill="currentColor" />
-            <path
-              d="M6 4h8M6 8h8M6 12h8"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            />
-          </svg>
+          <List className="w-4 h-4" />
         </button>
 
         {/* More Options */}
         <button className="w-8 h-8 flex items-center justify-center rounded hover:bg-gray-100 transition-colors">
-          <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none">
-            <path
-              d="M2 6L8 2L14 6M4 6v8h8V6"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              fill="none"
-            />
-          </svg>
+          <Home className="w-4 h-4" />
         </button>
       </div>
 
       {/* Font Size Button */}
       <button className="absolute top-[7px] left-[643px] w-12 h-8 rounded hover:bg-gray-100 transition-colors flex items-center justify-center">
-        <span className="text-gray-700 text-base font-bold">A</span>
-        <svg className="w-3 h-3 ml-1" viewBox="0 0 12 12" fill="none">
-          <path d="M3 5L6 8L9 5" stroke="currentColor" strokeWidth="1.5" />
-        </svg>
+        <FontSize size={16} className="text-gray-700" />
+        <ChevronDown className="w-3 h-3 ml-1" />
       </button>
 
       {/* Color Button */}
       <button className="absolute top-[7px] left-[699px] w-8 h-8 rounded hover:bg-gray-100 transition-colors flex items-center justify-center">
-        <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none">
-          <rect
-            x="3"
-            y="3"
-            width="10"
-            height="10"
-            rx="2"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            fill="none"
-          />
-          <rect x="3" y="10" width="10" height="3" rx="1" fill="currentColor" />
-        </svg>
+        <Palette className="w-4 h-4" />
       </button>
 
       {/* More Options Button */}
       <button className="absolute top-[9px] right-1.5 w-7 h-6 rounded hover:bg-gray-100 transition-colors flex items-center justify-center">
-        <svg className="w-4 h-4 rotate-90" viewBox="0 0 16 16" fill="none">
-          <circle cx="4" cy="8" r="1.5" fill="currentColor" />
-          <circle cx="8" cy="8" r="1.5" fill="currentColor" />
-          <circle cx="12" cy="8" r="1.5" fill="currentColor" />
-        </svg>
+        <MoreHorizontal className="w-4 h-4 rotate-90" />
       </button>
     </div>
   );

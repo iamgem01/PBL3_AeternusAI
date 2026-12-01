@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { FileText, Search, X, Loader2, AlertCircle } from "lucide-react";
+import { FileText, Search, X, Loader2, AlertCircle } from "@/components/icons";
 import { getAllNotes } from "../../services/noteService"; // Thêm import
 
 export interface Note {

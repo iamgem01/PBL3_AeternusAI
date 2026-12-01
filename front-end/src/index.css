@@ -6,6 +6,7 @@
 
 @layer base {
     :root {
+        --sidebar-width: 250px;
         --font-ui: "Be Vietnam Pro", system-ui, sans-serif;
         --radius: 0.5rem;
         --background: 0 0% 100%;

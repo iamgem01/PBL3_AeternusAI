@@ -1,4 +1,4 @@
-import { Calendar, Clock, MapPin, FileText, Sparkles, Zap } from 'lucide-react';
+import { Calendar, Clock, MapPin, FileText, Sparkles, Zap } from "@/components/icons";
 
 interface CalendarEvent {
   id: string;

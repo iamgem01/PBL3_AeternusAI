@@ -3,7 +3,7 @@ import { Editor } from '@tiptap/react';
 import { 
   Sparkles, Languages, FileText, Wand2, 
   Check, X, Loader2, ChevronRight, RefreshCw 
-} from 'lucide-react';
+} from "@/components/icons";
 import { apiService } from '@/services/api';
 
 interface AIBubbleMenuProps {

@@ -1,4 +1,4 @@
-import { FileText, Share2, User, Globe, MoreHorizontal } from "lucide-react";
+import { FileText, Share2, User, Globe, MoreHorizontal } from "@/components/icons";
 import { useRef, useEffect } from "react";
 
 interface NoteHeaderProps {

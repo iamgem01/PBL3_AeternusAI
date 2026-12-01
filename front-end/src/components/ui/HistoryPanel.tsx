@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { X, Search, Trash2, MessageSquare, Plus } from "lucide-react";
+import { X, Search, Trash2, MessageSquare, Plus } from "@/components/icons";
 import type { Chat } from "./sidebar";
 
 interface HistoryPanelProps {

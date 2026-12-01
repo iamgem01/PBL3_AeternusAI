@@ -13,7 +13,7 @@ import {
     Users,
     Settings as SettingsIcon,
     Volume2,
-} from "lucide-react";
+} from "@/components/icons";
 import {
     getAllNotifications,
     getUnreadCount,
@@ -247,23 +247,28 @@ export default function NotificationPopup({
         }
     };
 
-    // Calculate left position based on sidebar state
-    const sidebarWidth = collapsed ? 100 : 232;
+    // A panel belongs to the visible sidebar; close it when navigation is hidden.
+    useEffect(() => {
+        if (collapsed) setOpen(false);
+    }, [collapsed]);
 
     return (
         <>
             {/* Bell Button */}
             <button
                 ref={buttonRef}
+                aria-label="Notifications"
+                aria-expanded={open}
+                aria-controls="notification-panel"
                 onClick={() => setOpen(!open)}
                 className={`flex items-center ${
-                    collapsed ? "justify-center" : "gap-2"
-                } w-full px-2 py-2 text-muted-foreground hover:bg-muted hover:text-foreground rounded-lg transition-colors relative ${
+                    collapsed ? "justify-center" : "gap-3"
+                } w-full px-3 py-2.5 pr-10 text-sm font-normal text-slate-500 hover:bg-white/50 hover:text-indigo-600 rounded-xl transition-colors relative ${
                     open ? "bg-muted text-foreground" : ""
                 }`}
             >
-                <Bell size={16} />
-                <span className={`${collapsed ? "hidden" : "inline font-medium"}`}>
+                <Bell size={20} className="shrink-0 text-slate-400" />
+                <span className={`${collapsed ? "hidden" : "inline font-normal"}`}>
           Notification
         </span>
 
@@ -271,7 +276,7 @@ export default function NotificationPopup({
                     <span
                         className={`absolute ${
                             collapsed ? "top-0 right-0" : "right-2 top-1/2 -translate-y-1/2"
-                        } bg-red-500 text-white text-[10px] font-bold rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center`}
+                        } bg-rose-100 text-rose-700 text-[10px] font-medium rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center`}
                     >
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
@@ -283,20 +288,19 @@ export default function NotificationPopup({
                 createPortal(
                     <div
                         ref={popupRef}
-                        className="fixed top-0 bottom-0 bg-background border-r border-border flex flex-col"
+                        id="notification-panel"
+                        role="dialog"
+                        aria-label="Notifications panel"
+                        className="fixed inset-y-0 left-0 md:left-[var(--sidebar-width)] w-full md:w-[420px] max-w-full md:max-w-[calc(100vw-var(--sidebar-width))] h-dvh min-h-0 bg-background border-r border-border/60 shadow-lg shadow-slate-900/5 flex flex-col z-[45]"
                         style={{
-                            left: `${sidebarWidth}px`,
-                            width: "380px",
-                            height: "100vh",
-                            zIndex: 40,
                             animation: "slideInFromLeft 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
                         }}
                     >
                         {/* Header */}
-                        <div className="flex-shrink-0 flex items-center justify-between px-5 py-3 border-b border-border">
+                        <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-border">
                             <div className="flex items-center gap-2.5">
                                 <Bell size={18} className="text-foreground" />
-                                <h3 className="font-semibold text-base text-foreground">
+                                <h3 className="font-medium text-base text-foreground">
                                     Notifications
                                 </h3>
                                 {unreadCount > 0 && (
@@ -328,6 +332,7 @@ export default function NotificationPopup({
                                 )}
                                 <button
                                     onClick={() => setOpen(false)}
+                                    aria-label="Close notifications"
                                     className="p-1.5 hover:bg-muted rounded transition-colors text-muted-foreground hover:text-foreground"
                                 >
                                     <X size={18} />
@@ -358,7 +363,7 @@ export default function NotificationPopup({
                         </div>
 
                         {/* List */}
-                        <div className="flex-1 overflow-y-auto">
+                        <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">
                             {loading ? (
                                 <div className="flex items-center justify-center py-16">
                                     <div className="flex flex-col items-center gap-3">
@@ -400,14 +405,14 @@ export default function NotificationPopup({
 
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex items-start justify-between gap-2 mb-0.5">
-                                                    <h4 className="font-medium text-[13px] text-foreground line-clamp-2 leading-snug">
+                                                    <h4 className="font-medium text-[13px] text-foreground line-clamp-2 leading-snug [overflow-wrap:anywhere]">
                                                         {notification.title}
                                                     </h4>
                                                     {!notification.isRead && (
                                                         <div className="flex-shrink-0 w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5"></div>
                                                     )}
                                                 </div>
-                                                <p className="text-[13px] text-muted-foreground line-clamp-2 mb-1.5 leading-relaxed">
+                                                <p className="text-[13px] text-muted-foreground line-clamp-2 mb-1.5 leading-relaxed [overflow-wrap:anywhere]">
                                                     {notification.message}
                                                 </p>
                                                 <div className="flex items-center gap-1.5">
@@ -430,7 +435,7 @@ export default function NotificationPopup({
                                                 </div>
                                             </div>
 
-                                            <div className="flex-shrink-0 flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <div className="shrink-0 flex flex-col gap-0.5 opacity-70 hover:opacity-100 focus-within:opacity-100 transition-opacity">
                                                 {!notification.isRead && (
                                                     <button
                                                         onClick={(e) => {

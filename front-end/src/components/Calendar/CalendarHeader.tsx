@@ -8,7 +8,7 @@ import {
     Clock,
     CheckCircle2,
     MoreHorizontal
-} from 'lucide-react';
+} from "@/components/icons";
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 

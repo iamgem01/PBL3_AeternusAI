@@ -1,4 +1,4 @@
-import { FileText,LayoutTemplate, CalendarHeart,ChevronRight,CalendarPlus } from "lucide-react";
+import { FileText,LayoutTemplate, CalendarHeart,ChevronRight,CalendarPlus } from "@/components/icons";
 import RecentlyVisited from "./RecentlyVisited";
 import LearnSection from "./LearnSection";
 import { useNavigate } from "react-router-dom";

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { X, Plus, ChevronLeft, ChevronRight } from "lucide-react";
+import { X, Plus, ChevronLeft, ChevronRight } from "@/components/icons";
 import emojiList from "../../types/emoList";
 import type { UserPreferences } from "../../services/api";
 

@@ -14,7 +14,7 @@ export default function SearchPage() {
     return (
         <div className="flex h-screen bg-gray-50">
             <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
-            <main className={`transition-all duration-300 flex-1 overflow-y-auto ${collapsed ? "ml-20" : "ml-64"}`}>
+            <main className={`transition-all duration-300 flex-1 overflow-y-auto ${collapsed ? "ml-0" : "ml-0 md:ml-[var(--sidebar-width)]"}`}>
                 {/* Container để hiển thị SearchBox modal */}
                 <div className="min-h-screen flex items-center justify-center p-6">
                     <SearchBox onClose={handleCloseSearch} />

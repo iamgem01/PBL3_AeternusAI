@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Loader2, Trash2 } from "lucide-react";
+import { Loader2, Trash2 } from "@/components/icons";
 import Sidebar from "@/components/layout/sidebar/sidebar";
 import { CalendarHeader } from "@/components/Calendar/CalendarHeader";
 import { CalendarView } from "@/components/Calendar/CalendarView";
@@ -118,7 +118,7 @@ export default function CalendarPage() {
 
             <main
                 className={`flex-1 flex flex-col min-w-0 transition-all duration-300 ease-in-out ${
-                    collapsed ? "ml-20" : "ml-64"
+                    collapsed ? "ml-0" : "ml-0 md:ml-[var(--sidebar-width)]"
                 }`}
             >
                 {/* PREMIUM HEADER - Fixed spacing */}

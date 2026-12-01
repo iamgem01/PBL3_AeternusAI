@@ -16,7 +16,11 @@ import {
     Download,
     Trash2,
     ArrowLeft,
-} from "lucide-react";
+    MoreHorizontal,
+    Maximize2,
+    Minimize2,
+    FileText,
+} from "@/components/icons";
 
 export default function DocumentPage() {
     const {
@@ -25,6 +29,8 @@ export default function DocumentPage() {
         error,
         collapsed,
         setCollapsed,
+        saveStatus,
+        markUnsaved,
         isDeleting,
         isExporting,
         showDeleteConfirm,
@@ -44,6 +50,23 @@ export default function DocumentPage() {
     const [inviteEmail, setInviteEmail] = useState("");
     const [isInviting, setIsInviting] = useState(false);
     const [inviteSuccess, setInviteSuccess] = useState(false);
+
+    useEffect(() => {
+        const closeActions = (event: PointerEvent) => {
+            if (!(event.target instanceof Element) || !event.target.closest(".document-actions")) {
+                document.querySelector(".document-actions[open]")?.removeAttribute("open");
+            }
+        };
+        const handleEscape = (event: KeyboardEvent) => {
+            if (event.key === "Escape") document.querySelector(".document-actions[open]")?.removeAttribute("open");
+        };
+        document.addEventListener("pointerdown", closeActions);
+        document.addEventListener("keydown", handleEscape);
+        return () => {
+            document.removeEventListener("pointerdown", closeActions);
+            document.removeEventListener("keydown", handleEscape);
+        };
+    }, []);
 
     // FIXED: Stabilize sharing status detection
     useEffect(() => {
@@ -134,11 +157,11 @@ export default function DocumentPage() {
 
     if (isLoading) {
         return (
-            <div className="flex h-screen bg-background">
+            <div className="flex h-dvh min-h-0 w-full overflow-hidden bg-background">
                 <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
                 <main
-                    className={`transition-all duration-300 flex-1 flex items-center justify-center ${
-                        collapsed ? "ml-20" : "ml-64"
+                    className={`transition-all duration-300 min-w-0 min-h-0 flex-1 flex items-center justify-center ${
+                        collapsed ? "ml-0" : "ml-0 md:ml-[var(--sidebar-width)]"
                     }`}
                 >
                     <div className="flex flex-col items-center gap-4">
@@ -152,16 +175,17 @@ export default function DocumentPage() {
 
     if (error || !note) {
         return (
-            <div className="flex h-screen bg-background">
+            <div className="flex h-dvh min-h-0 w-full overflow-hidden bg-background">
                 <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
                 <main
-                    className={`transition-all duration-300 flex-1 flex items-center justify-center ${
-                        collapsed ? "ml-20" : "ml-64"
+                    className={`transition-all duration-300 min-w-0 min-h-0 flex-1 flex items-center justify-center ${
+                        collapsed ? "ml-0" : "ml-0 md:ml-[var(--sidebar-width)]"
                     }`}
                 >
                     <div className="text-center text-red-500">
                         <p className="mb-4">⚠️ {error || "Note not found"}</p>
                         <button
+                            aria-label="Back to notes"
                             onClick={() => window.history.back()}
                             className="px-4 py-2 bg-muted rounded-lg"
                         >
@@ -174,38 +198,45 @@ export default function DocumentPage() {
     }
 
     return (
-        <div className="flex h-screen bg-background">
+        <div className="flex h-dvh min-h-0 w-full overflow-hidden bg-background">
             <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
 
             <main
-                className={`transition-all duration-300 flex-1 flex flex-col overflow-hidden ${
-                    collapsed ? "ml-20" : "ml-64"
+                className={`transition-all duration-300 min-w-0 min-h-0 flex-1 flex flex-col overflow-hidden ${
+                    collapsed ? "ml-0" : "ml-0 md:ml-[var(--sidebar-width)]"
                 }`}
             >
-                <div className="flex items-center justify-between px-6 py-3 border-b border-border bg-card">
-                    <div className="flex items-center gap-4 flex-1 min-w-0">
+                <header aria-label="Document header" className={`relative z-30 flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border bg-card px-4 py-3 sm:px-6 ${collapsed ? "pl-16 sm:pl-20" : ""}`}>
+                    <div className="flex min-w-0 flex-1 basis-56 items-center gap-3">
                         <button
+                            aria-label="Back to notes"
                             onClick={() => window.history.back()}
                             className="flex-shrink-0 p-2 hover:bg-muted rounded-lg transition-colors"
                         >
                             <ArrowLeft size={20} />
                         </button>
                         <div className="min-w-0 flex-1">
-                            <h1 className="text-xl font-semibold text-foreground truncate">
+                            <h1 title={note.title} className="truncate text-base font-medium tracking-tight text-slate-700 dark:text-slate-200 sm:text-lg">
                                 {note.title}
                             </h1>
-                            <p className="text-xs text-muted-foreground">
-                                Last updated {new Date(note.updatedAt).toLocaleString()}
-                            </p>
+                            <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+                                <FileText size={12} className="shrink-0" />
+                                <span>Document</span>
+                                <span aria-hidden="true">/</span>
+                                <span role="status" className={saveStatus === "error" ? "text-red-600" : ""} title={`Last updated ${new Date(note.updatedAt).toLocaleString()}`}>
+                                    {saveStatus === "saving" ? "Saving..." : saveStatus === "unsaved" ? "Unsaved changes" : saveStatus === "error" ? "Save failed" : "All changes saved"}
+                                </span>
+                            </div>
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-2 flex-shrink-0">
+                    <div className="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-1.5">
                         {!isShared ? (
                             <button
                                 onClick={handleShareToggle}
+                                aria-label="Enable Collaboration"
                                 disabled={isSharing}
-                                className="flex items-center gap-2 px-4 py-2 border-2 border-blue-500 text-blue-600 rounded-lg hover:bg-blue-50 transition-all"
+                                className="flex items-center gap-2 px-3 py-2 bg-[#7562bb] text-white rounded-xl hover:bg-[#6856ac] disabled:opacity-60 transition-colors"
                             >
                                 {isSharing ? (
                                     <Loader2 className="animate-spin" size={16} />
@@ -213,7 +244,7 @@ export default function DocumentPage() {
                                     <Users size={16} />
                                 )}
                                 <span className="text-sm font-medium">
-                  Enable Collaboration
+                  Share
                 </span>
                             </button>
                         ) : (
@@ -239,60 +270,83 @@ export default function DocumentPage() {
                             </>
                         )}
 
-                        <div className="w-px h-6 bg-border" />
-
                         <button
-                            onClick={handleToggleImportant}
-                            disabled={isImportantLoading}
-                            className={`p-2 rounded-lg transition-all ${
-                                note.isImportant
-                                    ? "bg-yellow-100 text-yellow-600"
-                                    : "hover:bg-muted"
-                            }`}
+                            type="button"
+                            aria-label={collapsed ? "Restore note width" : "Expand note"}
+                            title={collapsed ? "Restore note width" : "Expand note"}
+                            aria-pressed={collapsed}
+                            onClick={() => setCollapsed(!collapsed)}
+                            className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                         >
-                            {isImportantLoading ? (
-                                <Loader2 className="animate-spin" size={18} />
-                            ) : (
-                                <Star
-                                    size={18}
-                                    fill={note.isImportant ? "currentColor" : "none"}
-                                />
-                            )}
+                            {collapsed ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
                         </button>
+                        <details className="relative document-actions">
+                            <summary aria-label="Document actions" title="Document actions" className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-lg text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 [&::-webkit-details-marker]:hidden">
+                                <MoreHorizontal size={20} />
+                            </summary>
+                            <div onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="absolute right-0 top-full z-50 mt-2 flex w-52 flex-col gap-1 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg">
 
-                        <button
-                            onClick={handleExportPdf}
-                            disabled={isExporting}
-                            className="p-2 hover:bg-muted rounded-lg transition-all"
-                        >
-                            {isExporting ? (
-                                <Loader2 className="animate-spin" size={18} />
-                            ) : (
-                                <Download size={18} />
-                            )}
-                        </button>
+                                <button
+                                    aria-label={note.isImportant ? "Remove from important" : "Mark as important"}
+                                    onClick={handleToggleImportant}
+                                    disabled={isImportantLoading}
+                                    className={`flex items-center gap-3 px-3 py-2 text-sm rounded-lg transition-all ${
+                                        note.isImportant
+                                            ? "bg-yellow-100 text-yellow-600"
+                                            : "hover:bg-muted"
+                                    }`}
+                                >
+                                    {isImportantLoading ? (
+                                        <Loader2 className="animate-spin" size={18} />
+                                    ) : (
+                                        <Star
+                                            size={18}
+                                            fill={note.isImportant ? "currentColor" : "none"}
+                                        />
+                                    )}
+                                    {note.isImportant ? "Remove important" : "Mark as important"}
+                                </button>
 
-                        <button
-                            onClick={() => setShowDeleteConfirm(true)}
-                            disabled={isDeleting}
-                            className="p-2 hover:bg-red-100 text-red-600 rounded-lg transition-all"
-                        >
-                            {isDeleting ? (
-                                <Loader2 className="animate-spin" size={18} />
-                            ) : (
-                                <Trash2 size={18} />
-                            )}
-                        </button>
+                                <button
+                                    aria-label="Export as PDF"
+                                    onClick={handleExportPdf}
+                                    disabled={isExporting}
+                                    className="flex items-center gap-3 px-3 py-2 text-sm hover:bg-muted rounded-lg transition-all"
+                                >
+                                    {isExporting ? (
+                                        <Loader2 className="animate-spin" size={18} />
+                                    ) : (
+                                        <Download size={18} />
+                                    )}
+                                    Export as PDF
+                                </button>
+
+                                <button
+                                    aria-label="Delete note"
+                                    onClick={() => setShowDeleteConfirm(true)}
+                                    disabled={isDeleting}
+                                    className="flex items-center gap-3 px-3 py-2 text-sm hover:bg-red-50 dark:hover:bg-red-950 text-red-600 rounded-lg transition-all"
+                                >
+                                    {isDeleting ? (
+                                        <Loader2 className="animate-spin" size={18} />
+                                    ) : (
+                                        <Trash2 size={18} />
+                                    )}
+                                    Move to trash
+                                </button>
+                            </div>
+                        </details>
                     </div>
-                </div>
+                </header>
 
-                <div className="flex-1 overflow-hidden relative">
+                <div className="relative min-h-0 min-w-0 flex-1 overflow-hidden">
                     <CollaborativeEditor
                         key={noteId}
                         documentId={noteId || ""}
                         isShared={isShared}
                         initialContent={initialContent}
                         onContentChange={handleContentChange}
+                        onDirty={markUnsaved}
                     />
                 </div>
 

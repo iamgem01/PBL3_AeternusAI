@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { acceptInvitation } from "@/services/collabService";
-import { Loader2, CheckCircle, XCircle, Mail } from "lucide-react";
+import { Loader2, CheckCircle, XCircle, Mail } from "@/components/icons";
 
 export default function InvitationAcceptPage() {
   const [searchParams] = useSearchParams();

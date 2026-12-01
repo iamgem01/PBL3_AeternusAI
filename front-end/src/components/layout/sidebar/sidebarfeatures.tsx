@@ -1,4 +1,4 @@
-import { Home, Sparkles, Search } from "lucide-react";
+import { Home, Sparkles, Search } from "@/components/icons";
 import { Link, useLocation } from "react-router-dom";
 import NotificationPopup from "@/components/Notification/NotificationPopup";
 
@@ -25,19 +25,19 @@ export default function SidebarMainButtons({
                     <Link
                         key={btn.label}
                         to={btn.path}
-                        className={`flex items-center gap-3 w-full px-3 py-2.5 rounded-xl transition-all duration-300 group relative overflow-hidden ${
+                        className={`flex items-center gap-3 w-full px-3 py-2.5 text-sm font-normal rounded-xl transition-all duration-300 group relative overflow-hidden ${
                             isActive
-                                ? "bg-white/80 text-indigo-600 shadow-sm font-semibold"
-                                : "text-slate-500 hover:bg-white/50 hover:text-indigo-600 hover:shadow-sm"
+                                ? "bg-violet-100/60 text-violet-700 font-medium"
+                                : "text-slate-500 hover:bg-violet-50 hover:text-violet-700"
                         } ${collapsed ? "justify-center" : ""}`}
                         title={collapsed ? btn.label : ""}
                     >
                         {/* Active Indicator (chỉ hiện khi mở rộng) */}
                         {isActive && !collapsed && (
-                            <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-indigo-500 rounded-r-full" />
+                            <div className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-4 bg-violet-400 rounded-r-full" />
                         )}
 
-                        <span className={`transition-colors duration-300 ${isActive ? "text-indigo-600" : "text-slate-400 group-hover:text-indigo-500"}`}>
+                        <span className={`shrink-0 transition-colors duration-300 ${isActive ? "text-indigo-600" : "text-slate-400 group-hover:text-indigo-500"}`}>
               {btn.icon}
             </span>
 
@@ -51,7 +51,7 @@ export default function SidebarMainButtons({
             })}
 
             {/* Notification Popup */}
-            <div className={`px-1 ${collapsed ? "flex justify-center" : ""}`}>
+            <div className={`${collapsed ? "flex justify-center" : ""}`}>
                 <NotificationPopup collapsed={collapsed} />
             </div>
         </div>

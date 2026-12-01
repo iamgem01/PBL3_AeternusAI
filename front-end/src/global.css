@@ -448,3 +448,110 @@
 .dark .card-hover:hover {
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5);
 }
+
+/* Keep document content within its scrollable editor column. */
+.document-editor .ProseMirror {
+  overflow-wrap: anywhere;
+}
+
+.document-editor .ProseMirror pre {
+  max-width: 100%;
+  overflow-wrap: normal;
+  white-space: pre;
+}
+
+.document-editor .ProseMirror img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Paper layout is scoped to the document editor. */
+.document-editor .document-canvas {
+  padding: 16px 16px 24px;
+  background: hsl(var(--muted) / 0.65);
+  scrollbar-gutter: stable;
+}
+
+.document-editor .document-paper {
+  max-width: none;
+  min-height: calc(100% - 1px);
+  padding: 32px 36px 56px;
+  border: 1px solid hsl(var(--border) / 0.65);
+  border-radius: 16px;
+  background: hsl(var(--card));
+  box-shadow: 0 2px 12px rgb(60 45 90 / 0.025);
+}
+
+.document-editor .document-prose {
+  color: hsl(var(--foreground));
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.85;
+  --tw-prose-body: hsl(var(--foreground));
+  --tw-prose-headings: hsl(var(--foreground));
+  --tw-prose-bold: hsl(var(--foreground));
+  --tw-prose-quotes: hsl(var(--foreground));
+  --tw-prose-code: hsl(var(--foreground));
+  --tw-prose-links: #6366f1;
+}
+
+.document-editor .document-prose h1 {
+  margin-top: 0 !important;
+  font-size: 2.25rem !important;
+  line-height: 1.3 !important;
+  letter-spacing: -0.035em;
+}
+
+.document-editor .document-prose h2 {
+  font-size: 1.5rem !important;
+  line-height: 1.4 !important;
+  letter-spacing: -0.025em;
+}
+
+.document-editor .document-prose p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: hsl(var(--muted-foreground) / 0.65);
+  pointer-events: none;
+}
+
+@media (max-width: 1100px) {
+  .document-editor .document-canvas { padding: 12px 12px 24px; }
+  .document-editor .document-paper { padding: 28px 28px 48px; }
+}
+
+@media (max-width: 640px) {
+  .document-editor .document-canvas { padding: 12px 8px 24px; }
+  .document-editor .document-paper { padding: 28px 20px 48px; border-radius: 8px; }
+  .document-editor .document-prose h1 { font-size: 1.75rem !important; }
+}
+
+
+/* Fine icon strokes and muted surfaces for the writing workspace. */
+.app-sidebar .text-slate-500 {
+  color: #686779;
+}
+
+.app-sidebar .text-slate-400 {
+  color: #9690ac;
+}
+
+.dark .app-sidebar {
+  background: hsl(var(--card) / 0.96);
+  border-color: hsl(var(--border));
+}
+
+.dark .app-sidebar .text-slate-500 {
+  color: #b3aec4;
+}
+
+.dark .app-sidebar .text-slate-400 {
+  color: #9690ac;
+}
+
+.fluent-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}

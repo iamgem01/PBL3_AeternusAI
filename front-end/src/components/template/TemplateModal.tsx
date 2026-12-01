@@ -1,6 +1,6 @@
 // src/components/template/TemplateModal.tsx
 import { useState, useMemo } from 'react';
-import { X, Search, Sparkles, Clock, TrendingUp } from 'lucide-react';
+import { X, Search, Sparkles, Clock, TrendingUp } from "@/components/icons";
 import { TemplateManager } from '@/data/template';
 import type { Template, TemplateCategory } from '@/data/template/type';
 import { TemplateCard } from './TemplateCard';

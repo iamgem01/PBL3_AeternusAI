@@ -1,5 +1,8 @@
 import React, { useState, useRef, useEffect } from "react";
 import {
+  GripHorizontal,
+  MoreHorizontal,
+  Navigation,
   Share2,
   MessageSquare,
   User,
@@ -16,7 +19,7 @@ import {
   Heading1,
   Heading2,
   CheckSquare,
-} from "lucide-react";
+} from "@/components/icons";
 
 interface ContentBlock {
   id: string;
@@ -257,11 +260,7 @@ export default function TravelPlanner() {
             <Plus className="w-4 h-4" />
           </button>
           <button className="w-6 h-6 hover:bg-gray-200 rounded flex items-center justify-center text-gray-400 hover:text-gray-600">
-            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 16 16">
-              <circle cx="3" cy="8" r="1.5" />
-              <circle cx="8" cy="8" r="1.5" />
-              <circle cx="13" cy="8" r="1.5" />
-            </svg>
+            <GripHorizontal className="w-4 h-4" />
           </button>
         </div>
 
@@ -464,15 +463,7 @@ export default function TravelPlanner() {
               <User className="w-4 h-4 text-gray-600" />
             </button>
             <button className="w-8 h-8 hover:bg-gray-100 rounded flex items-center justify-center">
-              <svg
-                className="w-4 h-4 text-gray-600"
-                fill="currentColor"
-                viewBox="0 0 16 16"
-              >
-                <circle cx="3" cy="8" r="1.5" />
-                <circle cx="8" cy="8" r="1.5" />
-                <circle cx="13" cy="8" r="1.5" />
-              </svg>
+              <MoreHorizontal className="w-4 h-4 text-gray-600" />
             </button>
           </div>
         </header>
@@ -522,15 +513,7 @@ export default function TravelPlanner() {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
             <button className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-16 h-16 bg-blue-500 hover:bg-blue-600 rounded-full flex items-center justify-center shadow-xl transition-all">
-              <svg
-                className="w-8 h-8 text-white"
-                fill="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path d="M12 2L4.5 20.5l.75-8.5L12 2z" />
-                <path d="M12 2l7.5 18.5-.75-8.5L12 2z" />
-                <path d="M5.25 12l6.75 8.5L19.5 12H5.25z" />
-              </svg>
+              <Navigation className="w-8 h-8 text-white" />
             </button>
           </div>
 

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Send, Paperclip, FileText, Sparkles } from "lucide-react";
+import { Send, Paperclip, FileText, Sparkles } from "@/components/icons";
 import ContextMenu, { type Note } from "./ContextMenu";
 import type { UserPreferences } from "../../services/api";
 

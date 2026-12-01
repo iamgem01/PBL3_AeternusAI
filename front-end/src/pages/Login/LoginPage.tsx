@@ -5,7 +5,7 @@ import {
     Stars, Zap, Coffee, Lightbulb, Library, ShieldCheck,
     Briefcase, PenTool, Palette, Heart, ChevronRight,
     Lock, ChevronLeft
-} from 'lucide-react';
+} from "@/components/icons";
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, Link } from "react-router-dom";
 

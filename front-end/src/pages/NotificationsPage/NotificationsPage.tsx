@@ -12,7 +12,7 @@ import {
     Settings as SettingsIcon,
     Filter,
     Search
-} from 'lucide-react';
+} from "@/components/icons";
 import {
     getAllNotifications,
     getNotificationStats,
@@ -161,18 +161,18 @@ export default function NotificationsPage() {
     };
 
     return (
-        <div className="flex h-screen overflow-hidden bg-background">
+        <div className="flex h-dvh min-h-0 w-full overflow-hidden bg-background">
             <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
 
-            <div className={`flex-1 flex flex-col transition-all duration-300 ${
-                collapsed ? 'ml-25' : 'ml-58'
+            <div className={`min-w-0 min-h-0 flex-1 flex flex-col transition-all duration-300 ${
+                collapsed ? 'ml-0' : 'ml-0 md:ml-[var(--sidebar-width)]'
             }`}>
                 {/* Header */}
-                <div className="bg-card border-b border-border">
-                    <div className="max-w-6xl mx-auto px-6 py-6">
-                        <div className="flex items-center justify-between mb-6">
+                <div className="shrink-0 bg-card border-b border-border">
+                    <div className={`max-w-6xl mx-auto px-4 sm:px-6 py-4 ${collapsed ? "pl-16 sm:pl-20" : ""}`}>
+                        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                             <div>
-                                <h1 className="text-3xl font-bold text-foreground">
+                                <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
                                     Notifications
                                 </h1>
                                 {stats && (
@@ -181,7 +181,7 @@ export default function NotificationsPage() {
                                     </p>
                                 )}
                             </div>
-                            <div className="flex items-center gap-3">
+                            <div className="flex flex-wrap items-center gap-2">
                                 {selectedIds.size > 0 && (
                                     <button
                                         onClick={handleBulkArchive}
@@ -204,9 +204,9 @@ export default function NotificationsPage() {
                         </div>
 
                         {/* Search and Filters */}
-                        <div className="flex items-center gap-4">
+                        <div className="flex flex-wrap items-center gap-3">
                             {/* Search */}
-                            <div className="flex-1 relative">
+                            <div className="min-w-0 flex-1 basis-60 relative">
                                 <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                                 <input
                                     type="text"
@@ -218,8 +218,8 @@ export default function NotificationsPage() {
                             </div>
 
                             {/* Filter Tabs */}
-                            <div className="flex items-center gap-2">
-                                <Filter size={18} className="text-muted-foreground" />
+                            <div className="flex max-w-full items-center gap-1 overflow-x-auto">
+                                <Filter size={18} className="shrink-0 text-muted-foreground" />
                                 {[
                                     { key: 'all', label: 'All' },
                                     { key: 'unread', label: 'Unread' },
@@ -244,8 +244,8 @@ export default function NotificationsPage() {
                 </div>
 
                 {/* Notifications List */}
-                <div className="flex-1 overflow-y-auto">
-                    <div className="max-w-6xl mx-auto px-6 py-6">
+                <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">
+                    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
                         {loading ? (
                             <div className="text-center py-12">
                                 <div className="animate-spin h-12 w-12 border-4 border-primary border-t-transparent rounded-full mx-auto"></div>
@@ -271,16 +271,18 @@ export default function NotificationsPage() {
                                         } ${!notification.isRead ? 'bg-blue-50 dark:bg-blue-900/10' : ''}`}
                                         onClick={() => handleNotificationClick(notification)}
                                     >
-                                        <div className="p-4 flex items-start gap-4">
+                                        <div className="p-3 sm:p-4 flex items-start gap-2 sm:gap-4">
                                             {/* Checkbox */}
                                             <input
                                                 type="checkbox"
+                                                aria-label={`Select ${notification.title}`}
+                                                onClick={(e) => e.stopPropagation()}
                                                 checked={selectedIds.has(notification.id)}
                                                 onChange={(e) => {
                                                     e.stopPropagation();
                                                     toggleSelection(notification.id);
                                                 }}
-                                                className="mt-1 h-4 w-4 text-primary rounded border-border focus:ring-primary"
+                                                className="mt-1 shrink-0 h-4 w-4 text-primary rounded border-border focus:ring-primary"
                                             />
 
                                             {/* Icon */}
@@ -290,8 +292,8 @@ export default function NotificationsPage() {
 
                                             {/* Content */}
                                             <div className="flex-1 min-w-0">
-                                                <div className="flex items-start justify-between gap-4 mb-1">
-                                                    <h3 className="font-semibold text-foreground">
+                                                <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 mb-1">
+                                                    <h3 className="min-w-0 font-semibold text-foreground [overflow-wrap:anywhere]">
                                                         {notification.title}
                                                     </h3>
                                                     <div className="flex items-center gap-2">
@@ -305,10 +307,10 @@ export default function NotificationsPage() {
                             </span>
                                                     </div>
                                                 </div>
-                                                <p className="text-sm text-muted-foreground mb-2">
+                                                <p className="text-sm text-muted-foreground mb-2 [overflow-wrap:anywhere]">
                                                     {notification.message}
                                                 </p>
-                                                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                                <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                                                     <span className="capitalize">{notification.priority} priority</span>
                                                     <span>•</span>
                                                     <span>{format(new Date(notification.createdAt), 'MMM dd, yyyy HH:mm')}</span>
@@ -316,7 +318,7 @@ export default function NotificationsPage() {
                                             </div>
 
                                             {/* Actions */}
-                                            <div className="flex-shrink-0 flex gap-2">
+                                            <div className="shrink-0 flex flex-col sm:flex-row gap-1">
                                                 {!notification.isRead && (
                                                     <button
                                                         onClick={(e) => {

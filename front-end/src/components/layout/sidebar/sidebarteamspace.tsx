@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Users, RefreshCw, AlertCircle } from "lucide-react";
+import { Users, RefreshCw, AlertCircle, FileText } from "@/components/icons";
 import { useNavigate } from "react-router-dom";
 import { getSharedNotes } from "@/services/collabService";
 import { getAllNotes } from "@/services/noteService";
@@ -131,32 +131,10 @@ export default function SidebarTeamspace({ collapsed }: SidebarTeamspaceProps) {
   const sharedDocuments: TeamspaceItem[] = sharedNotes.map((note) => ({
         id: note.id,
         label: note.title || "Untitled",
-        icon: <Users size={14} className="text-blue-500" />,
+        icon: <Users size={20} className="shrink-0 text-slate-400" />,
     type: "shared-doc" as const,
     note: note,
     }));
-
-    const truncateTitle = (title: string, maxLength: number = 20) => {
-        if (!title) return "Untitled";
-    return title.length > maxLength
-      ? title.substring(0, maxLength) + "..."
-      : title;
-    };
-
-    const getNoteIcon = (title: string, content: string) => {
-        const lowerTitle = title?.toLowerCase() || "";
-        const lowerContent = content?.toLowerCase() || "";
-        
-    if (lowerTitle.includes("task") || lowerContent.includes("todo"))
-      return "📋";
-    if (lowerTitle.includes("journal") || lowerContent.includes("note"))
-      return "📓";
-    if (lowerTitle.includes("project") || lowerContent.includes("brainstorm"))
-      return "🧠";
-    if (lowerTitle.includes("travel") || lowerContent.includes("trip"))
-      return "🧳";
-    return "📄";
-    };
 
     const handleItemClick = (item: TeamspaceItem) => {
     console.log("📖 Opening shared document:", item.note.id);
@@ -164,12 +142,12 @@ export default function SidebarTeamspace({ collapsed }: SidebarTeamspaceProps) {
     };
 
     return (
-        <div className="border-t border-border p-3 text-sm">
+        <div className="border-t border-border pt-3 text-sm">
             {/* TEAMSPACES SECTION */}
             <div className="mb-4">
                 <div className="flex items-center justify-between mb-2">
                     {!collapsed && (
-                        <h3 className="text-xs text-muted-foreground font-semibold tracking-wide">
+                        <h3 className="text-xs text-muted-foreground font-medium tracking-wide">
                             Teamspaces
                         </h3>
                     )}
@@ -224,14 +202,14 @@ export default function SidebarTeamspace({ collapsed }: SidebarTeamspaceProps) {
                                 key={item.id}
                                 onClick={() => handleItemClick(item)}
                                 className={`flex items-center ${
-                                    collapsed ? "justify-center" : "gap-2"
-                                } w-full px-2 py-2 text-muted-foreground hover:bg-blue-50 hover:text-blue-700 dark:hover:bg-blue-900/20 rounded-lg transition-colors group`}
-                title={collapsed ? item.label : ""}
+                                    collapsed ? "justify-center" : "gap-3"
+                                } w-full px-3 py-2.5 text-slate-500 hover:bg-blue-50 hover:text-blue-700 dark:hover:bg-blue-900/20 rounded-lg transition-colors group`}
+                title={item.label}
                             >
                                 {item.icon}
                                 {!collapsed && (
-                                    <span className="font-normal text-sm flex-1 text-left truncate">
-                                        {truncateTitle(item.label)}
+                                    <span className="min-w-0 font-normal text-sm flex-1 text-left truncate">
+                                        {item.label}
                                     </span>
                                 )}
                 {!collapsed &&
@@ -267,7 +245,7 @@ export default function SidebarTeamspace({ collapsed }: SidebarTeamspaceProps) {
             {/* ALL NOTES SECTION */}
             <div>
                 {!collapsed && (
-                    <h3 className="text-xs text-muted-foreground mb-2 px-1 font-semibold tracking-wide">
+                    <h3 className="text-xs text-muted-foreground mb-2 px-1 font-medium tracking-wide">
                         All Notes
                     </h3>
                 )}
@@ -282,16 +260,14 @@ export default function SidebarTeamspace({ collapsed }: SidebarTeamspaceProps) {
                                 key={note.id}
                                 onClick={() => navigate(`/notes/${note.id}`)}
                                 className={`flex items-center ${
-                                    collapsed ? "justify-center" : "gap-2"
-                                } w-full px-2 py-2 text-foreground hover:bg-muted rounded-lg transition-colors`}
-                title={collapsed ? note.title : ""}
+                                    collapsed ? "justify-center" : "gap-3"
+                                } w-full px-3 py-2.5 text-slate-500 hover:bg-muted rounded-lg transition-colors`}
+                title={note.title}
                             >
-                <span className="text-sm">
-                  {getNoteIcon(note.title, note.content)}
-                </span>
+                <FileText size={20} className="shrink-0 text-slate-400" />
                                 {!collapsed && (
-                                    <span className="font-normal text-xs truncate flex-1 text-left">
-                                        {truncateTitle(note.title, 18)}
+                                    <span className="min-w-0 font-normal text-sm truncate flex-1 text-left">
+                                        {note.title}
                                     </span>
                                 )}
                             </button>

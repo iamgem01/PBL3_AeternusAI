@@ -1,6 +1,6 @@
 // src/components/template/TemplateCard.tsx
 import type { Template } from '@/data/template/type';
-import { Check } from 'lucide-react';
+import { Check } from "@/components/icons";
 
 interface TemplateCardProps {
   template: Template;

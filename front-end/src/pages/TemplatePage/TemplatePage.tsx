@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X, Search, Sparkles, Clock, BookOpen } from 'lucide-react';
+import { X, Search, Sparkles, Clock, BookOpen } from "@/components/icons";
 import { TemplateManager } from '@/data/template';
 import type { Template, TemplateCategory } from '@/data/template/type';
 import { TemplateCard } from '@/components/template/TemplateCard';

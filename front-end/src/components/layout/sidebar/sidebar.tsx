@@ -2,7 +2,7 @@ import type { Dispatch, SetStateAction } from "react";
 import SidebarMainButtons from "./sidebarfeatures";
 import SidebarTeamspace from "./sidebarteamspace";
 import { SidebarFooter } from "./sidebarfooter";
-import { Menu, PencilLine, ChevronLeft } from "lucide-react";
+import { Menu, Plus, ChevronLeft } from "@/components/icons";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import TrashModal from "@/components/ui/Trash/TrashModal";
@@ -31,6 +31,7 @@ export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
                 }`}
             >
                 <button
+                    aria-label="Open sidebar"
                     onClick={() => setCollapsed(false)}
                     className="p-2.5 bg-white/80 backdrop-blur-md border border-white/60 rounded-xl shadow-lg hover:bg-white text-slate-600 hover:text-indigo-600 transition-all"
                 >
@@ -39,30 +40,27 @@ export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
             </div>
 
             {/* SIDEBAR CHÍNH */}
-            <div
-                className={`fixed top-0 left-0 h-screen flex flex-col justify-between font-inter 
-                bg-white/60 backdrop-blur-2xl border-r border-white/50 shadow-2xl shadow-purple-500/10 z-40
+            <aside
+                aria-label="Main navigation"
+                aria-hidden={collapsed}
+                inert={collapsed}
+                className={`app-sidebar fixed top-0 left-0 h-dvh min-h-0 flex flex-col justify-between font-inter
+                bg-[#fbfaff]/95 backdrop-blur-xl border-r border-violet-100/70 shadow-[1px_0_12px_rgba(80,65,120,0.025)] z-40
                 transition-all duration-500 cubic-bezier(0.4, 0, 0.2, 1)
-                ${collapsed ? "-translate-x-full w-0 opacity-0" : "translate-x-0 w-[250px] opacity-100"}`} // SỬA: w-72 -> w-[250px]
+                ${collapsed ? "-translate-x-full opacity-0 pointer-events-none" : "translate-x-0 opacity-100"} w-[var(--sidebar-width)]`} // SỬA: w-72 -> w-[250px]
             >
                 {/* Header */}
-                <div className="flex items-center justify-between p-5 pb-2">
-                    <div className="flex items-center gap-2 overflow-hidden whitespace-nowrap">
-                        <span className="font-bold font-gabarito text-2xl bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent pl-1">
+                <div className="flex shrink-0 items-center justify-between gap-1 px-4 pt-4 pb-2">
+                    <div className="flex min-w-0 items-center gap-2 overflow-hidden whitespace-nowrap">
+                        <span className="font-semibold font-gabarito text-[22px] bg-gradient-to-r from-indigo-500 to-violet-500 bg-clip-text text-transparent pl-1">
                             Aeternus
                         </span>
                     </div>
 
-                    <div className="flex items-center gap-2">
-                        <button
-                            onClick={() => navigate('/notes/new')}
-                            className="p-2 rounded-xl hover:bg-white/60 text-slate-500 hover:text-indigo-600 transition-all"
-                            title="Add note"
-                        >
-                            <PencilLine size={20} />
-                        </button>
+                    <div className="flex shrink-0 items-center gap-1">
                         <button
                             className="p-2 rounded-xl hover:bg-white/60 text-slate-500 hover:text-indigo-600 transition-all"
+                            aria-label="Close sidebar"
                             onClick={() => setCollapsed(true)}
                         >
                             <ChevronLeft size={20} />
@@ -70,24 +68,35 @@ export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
                     </div>
                 </div>
 
+                <div className="shrink-0 px-3 pt-3 pb-2">
+                    <button
+                        type="button"
+                        onClick={() => navigate('/notes/new')}
+                        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#7562bb] px-3 py-3 text-sm font-medium text-white shadow-sm shadow-violet-900/5 transition-colors hover:bg-[#6856ac] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+                    >
+                        <Plus size={20} className="shrink-0" />
+                        Create new note
+                    </button>
+                </div>
+
                 {/* Content */}
-                <div className="px-3 mt-2 space-y-1">
+                <div className="shrink-0 px-3 mt-2 space-y-1">
                     <SidebarMainButtons collapsed={collapsed} />
                 </div>
 
-                <div className="flex flex-col flex-1 overflow-y-auto mt-4 px-3 scrollbar-hide">
+                <div className="flex min-h-0 flex-col flex-1 overflow-y-auto mt-4 px-3 scrollbar-hide">
                     <SidebarTeamspace collapsed={collapsed} />
                 </div>
 
                 {/* Footer */}
-                <div className="px-3 pb-6 pt-2">
+                <div className="shrink-0 px-3 pb-4 pt-2">
                     <SidebarFooter
                         collapsed={collapsed}
                         onOpenTrashModal={openTrashModal}
                         onOpenSettingsModal={openSettingsModal}
                     />
                 </div>
-            </div>
+            </aside>
 
             <TrashModal isOpen={isTrashModalOpen} onClose={closeTrashModal} />
             <SettingsModal isOpen={isSettingsModalOpen} onClose={closeSettingsModal} />

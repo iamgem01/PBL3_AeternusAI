@@ -398,8 +398,8 @@ const ChatPage: React.FC = () => {
                 onSave={handlePreferencesUpdate}
             />
 
-            <div className={`flex flex-col flex-1 h-full relative transition-all duration-300 ease-in-out ${
-                sidebarCollapsed ? "ml-0" : "md:ml-[250px]"
+            <div className={`flex min-w-0 min-h-0 flex-col flex-1 h-full relative transition-all duration-300 ease-in-out ${
+                sidebarCollapsed ? "ml-0" : "ml-0 md:ml-[var(--sidebar-width)]"
             }`}>
 
                 <div className="absolute top-0 left-0 right-0 z-30">

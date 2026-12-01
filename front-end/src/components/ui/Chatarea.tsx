@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { Sparkles } from "lucide-react";
+import { Sparkles } from "@/components/icons";
 import Message from "./Message";
 import TypingText from "./Typingtext";
 import FadeInText from "./Fadeintext";
