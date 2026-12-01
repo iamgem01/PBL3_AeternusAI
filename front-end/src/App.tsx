@@ -1,4 +1,10 @@
-import { BrowserRouter, Routes, Route, useNavigate, useLocation } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  useNavigate,
+  useLocation,
+} from "react-router-dom";
 import { useEffect, useState } from "react";
 import TemplatePage from "@/pages/TemplatePage/TemplatePage";
 import LandingPage from "@/pages/Landing/LandingPage";
@@ -15,6 +21,8 @@ import AdminPage from "./pages/Manager/adminpage";
 import InvitationAcceptPage from "@/pages/InvitationAcceptPage";
 import CalendarPage from "@/pages/CalendarPage/CalendarPage";
 import NotificationsPage from "@/pages/NotificationsPage/NotificationsPage";
+import { useCalendarNotifications } from "@/hooks/useCalendarNotifications";
+import { Toaster } from "sonner";
 
 // Loading Component
 function LoadingScreen() {
@@ -34,7 +42,8 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
     const [isChecking, setIsChecking] = useState(true);
     const [isAuthenticated, setIsAuthenticated] = useState(false);
 
-    const BACKEND_URL = import.meta.env.VITE_USER_SERVICE_URL || "http://localhost:5000";
+  const BACKEND_URL =
+    import.meta.env.VITE_USER_SERVICE_URL || "http://localhost:5000";
 
     useEffect(() => {
         checkAuth();
@@ -82,7 +91,26 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 }
 
 function App() {
-    const BACKEND_URL = import.meta.env.VITE_USER_SERVICE_URL || "http://localhost:5000";
+  const BACKEND_URL =
+    import.meta.env.VITE_USER_SERVICE_URL || "http://localhost:5000";
+
+  // Get current user for notifications
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const user = localStorage.getItem("user");
+    if (user) {
+      try {
+        const userData = JSON.parse(user);
+        setCurrentUserId(userData.id || userData._id);
+      } catch (error) {
+        console.error("Failed to parse user data:", error);
+      }
+    }
+  }, []);
+
+  // Initialize calendar notifications with sound
+  useCalendarNotifications(currentUserId);
 
     // Handles OAuth Redirects (Google Login)
     function AuthHandler() {
@@ -98,8 +126,24 @@ function App() {
             // Handle OAuth Error
             if (error) {
                 console.error("❌ OAuth error:", error);
+
+        // Show error message (có thể dùng toast/notification)
+        const errorMessages: Record<string, string> = {
+          authentication_failed: "Authentication failed. Please try again.",
+          token_creation_failed: "Failed to create session. Please try again.",
+          no_email: "No email found in Google account.",
+        };
+
+        const errorMsg =
+          errorMessages[error] || "An unexpected error occurred.";
+        console.error(errorMsg);
+
                 // Clear query params
-                window.history.replaceState({}, document.title, window.location.pathname);
+        window.history.replaceState(
+          {},
+          document.title,
+          window.location.pathname
+        );
                 return;
             }
 
@@ -119,7 +163,12 @@ function App() {
 
                             localStorage.setItem("user", JSON.stringify(data.user));
 
-                            window.history.replaceState({}, document.title, window.location.pathname);
+              // Clear query params
+              window.history.replaceState(
+                {},
+                document.title,
+                window.location.pathname
+              );
 
                             if (data.user.hasCompletedOnboarding === false) {
                                 console.log("Redirecting to Onboarding...");
@@ -153,6 +202,7 @@ function App() {
     return (
         <BrowserRouter>
             <AuthHandler />
+      <Toaster position="top-right" expand={true} richColors closeButton />
             <Routes>
                 {/* Public routes */}
                 <Route path="/" element={<LandingPage />} />
@@ -192,6 +242,15 @@ function App() {
 
                 <Route
                     path="/notes/:id"
+          element={
+            <ProtectedRoute>
+              <DocumentPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/document/:id"
                     element={
                         <ProtectedRoute>
                             <DocumentPage />

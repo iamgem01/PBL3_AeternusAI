@@ -23,7 +23,7 @@ interface TeamspaceItem {
   id: string;
   label: string;
   icon: React.JSX.Element;
-  type: 'shared-doc';
+  type: "shared-doc";
   note: Note;
 }
 
@@ -47,30 +47,35 @@ export default function SidebarTeamspace({ collapsed }: SidebarTeamspaceProps) {
         const fetchNotes = async () => {
             try {
                 setIsLoading(true);
-                console.log('📋 Fetching personal notes...');
+        console.log("📋 Fetching personal notes...");
                 
                 const notesData = await getAllNotes();
                 
                 // Double-check: Chỉ hiển thị notes của user hiện tại
-                const userData = localStorage.getItem('user');
+        const userData = localStorage.getItem("user");
                 if (userData) {
                     const user = JSON.parse(userData);
                     // Backend sử dụng SNAKE_CASE, nên field là created_by
-                    const userNotes = notesData.filter((note: any) => 
-                        note.created_by === user.id
+          const userNotes = notesData.filter(
+            (note: any) => note.created_by === user.id
                     );
                     
                     if (userNotes.length !== notesData.length) {
-                        console.warn(`🚨 Filtered ${notesData.length - userNotes.length} notes that don't belong to current user`);
+            console.warn(
+              `🚨 Filtered ${
+                notesData.length - userNotes.length
+              } notes that don't belong to current user`
+            );
                     }
                     
                     setNotes(userNotes);
-                    console.log(`✅ Loaded ${userNotes.length} personal notes for user ${user.id}`);
+          console.log(
+            `✅ Loaded ${userNotes.length} personal notes for user ${user.id}`
+          );
                 } else {
-                    console.error('❌ No user data available');
+          console.error("❌ No user data available");
                     setNotes([]);
                 }
-                
             } catch (err: any) {
                 console.error("❌ Failed to fetch personal notes:", err);
                 setNotes([]);
@@ -87,13 +92,12 @@ export default function SidebarTeamspace({ collapsed }: SidebarTeamspaceProps) {
         const fetchSharedNotes = async () => {
             try {
                 setSharedLoading(true);
-                console.log('🔄 Fetching shared notes...');
+        console.log("🔄 Fetching shared notes...");
                 
                 // Sử dụng function getSharedNotes có sẵn thay vì gọi API trực tiếp
                 const sharedData = await getSharedNotes();
                 setSharedNotes(sharedData);
                 console.log(`✅ Loaded ${sharedData.length} shared notes`);
-                
             } catch (err: any) {
                 console.error("❌ Failed to fetch shared notes:", err);
                 setSharedError(err.message);
@@ -114,7 +118,7 @@ export default function SidebarTeamspace({ collapsed }: SidebarTeamspaceProps) {
         try {
             const sharedNotesData = await getSharedNotes();
             setSharedNotes(sharedNotesData);
-            console.log('🔄 Refreshed shared notes');
+      console.log("🔄 Refreshed shared notes");
         } catch (err: any) {
             console.error("❌ Refresh failed:", err);
             setSharedError(err.message);
@@ -124,32 +128,38 @@ export default function SidebarTeamspace({ collapsed }: SidebarTeamspaceProps) {
     };
 
     // Tạo danh sách shared documents
-    const sharedDocuments: TeamspaceItem[] = sharedNotes.map(note => ({
+  const sharedDocuments: TeamspaceItem[] = sharedNotes.map((note) => ({
         id: note.id,
         label: note.title || "Untitled",
         icon: <Users size={14} className="text-blue-500" />,
-        type: 'shared-doc' as const,
-        note: note
+    type: "shared-doc" as const,
+    note: note,
     }));
 
     const truncateTitle = (title: string, maxLength: number = 20) => {
         if (!title) return "Untitled";
-        return title.length > maxLength ? title.substring(0, maxLength) + "..." : title;
+    return title.length > maxLength
+      ? title.substring(0, maxLength) + "..."
+      : title;
     };
 
     const getNoteIcon = (title: string, content: string) => {
         const lowerTitle = title?.toLowerCase() || "";
         const lowerContent = content?.toLowerCase() || "";
         
-        if (lowerTitle.includes('task') || lowerContent.includes('todo')) return '📋';
-        if (lowerTitle.includes('journal') || lowerContent.includes('note')) return '📓';
-        if (lowerTitle.includes('project') || lowerContent.includes('brainstorm')) return '🧠';
-        if (lowerTitle.includes('travel') || lowerContent.includes('trip')) return '🧳';
-        return '📄';
+    if (lowerTitle.includes("task") || lowerContent.includes("todo"))
+      return "📋";
+    if (lowerTitle.includes("journal") || lowerContent.includes("note"))
+      return "📓";
+    if (lowerTitle.includes("project") || lowerContent.includes("brainstorm"))
+      return "🧠";
+    if (lowerTitle.includes("travel") || lowerContent.includes("trip"))
+      return "🧳";
+    return "📄";
     };
 
     const handleItemClick = (item: TeamspaceItem) => {
-        console.log('📖 Opening shared document:', item.note.id);
+    console.log("📖 Opening shared document:", item.note.id);
         navigate(`/notes/${item.note.id}`);
     };
 
@@ -167,13 +177,15 @@ export default function SidebarTeamspace({ collapsed }: SidebarTeamspaceProps) {
                         onClick={handleRefreshShared}
                         disabled={sharedLoading}
                         className={`p-1 rounded hover:bg-muted transition-colors ${
-                            collapsed ? 'mx-auto' : ''
+              collapsed ? "mx-auto" : ""
                         }`}
                         title="Refresh shared notes"
                     >
                         <RefreshCw 
                             size={14} 
-                            className={`text-muted-foreground ${sharedLoading ? 'animate-spin' : ''}`}
+              className={`text-muted-foreground ${
+                sharedLoading ? "animate-spin" : ""
+              }`}
                         />
                     </button>
                 </div>
@@ -184,7 +196,11 @@ export default function SidebarTeamspace({ collapsed }: SidebarTeamspaceProps) {
                             <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
                         </div>
                     ) : sharedError ? (
-                        <div className={`text-xs text-red-500 ${collapsed ? 'text-center' : ''} py-2`}>
+            <div
+              className={`text-xs text-red-500 ${
+                collapsed ? "text-center" : ""
+              } py-2`}
+            >
                             {collapsed ? (
                                 <AlertCircle size={16} className="mx-auto" />
                             ) : (
@@ -210,7 +226,7 @@ export default function SidebarTeamspace({ collapsed }: SidebarTeamspaceProps) {
                                 className={`flex items-center ${
                                     collapsed ? "justify-center" : "gap-2"
                                 } w-full px-2 py-2 text-muted-foreground hover:bg-blue-50 hover:text-blue-700 dark:hover:bg-blue-900/20 rounded-lg transition-colors group`}
-                                title={collapsed ? item.label : ''}
+                title={collapsed ? item.label : ""}
                             >
                                 {item.icon}
                                 {!collapsed && (
@@ -218,10 +234,13 @@ export default function SidebarTeamspace({ collapsed }: SidebarTeamspaceProps) {
                                         {truncateTitle(item.label)}
                                     </span>
                                 )}
-                                {!collapsed && item.note.shares && item.note.shares.length > 0 && (
+                {!collapsed &&
+                  item.note.shares &&
+                  item.note.shares.length > 0 && (
                                     <span className="text-xs text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity">
-                                        {item.note.shares.length === 1 && item.note.shares[0] === 'all' 
-                                            ? 'All' 
+                      {item.note.shares.length === 1 &&
+                      item.note.shares[0] === "all"
+                        ? "All"
                                             : item.note.shares.length}
                                     </span>
                                 )}
@@ -265,9 +284,11 @@ export default function SidebarTeamspace({ collapsed }: SidebarTeamspaceProps) {
                                 className={`flex items-center ${
                                     collapsed ? "justify-center" : "gap-2"
                                 } w-full px-2 py-2 text-foreground hover:bg-muted rounded-lg transition-colors`}
-                                title={collapsed ? note.title : ''}
+                title={collapsed ? note.title : ""}
                             >
-                                <span className="text-sm">{getNoteIcon(note.title, note.content)}</span>
+                <span className="text-sm">
+                  {getNoteIcon(note.title, note.content)}
+                </span>
                                 {!collapsed && (
                                     <span className="font-normal text-xs truncate flex-1 text-left">
                                         {truncateTitle(note.title, 18)}

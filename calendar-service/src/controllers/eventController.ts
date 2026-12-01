@@ -1,6 +1,33 @@
 import { Request, Response } from "express";
 import Event from "../models/Event";
 
+/**
+ * 🔍 Helper: Check if new event overlaps with existing events
+ * Returns conflicting events if any
+ */
+const checkEventOverlap = async (
+  userId: string,
+  startDate: Date,
+  endDate: Date,
+  excludeEventId?: string
+): Promise<any[]> => {
+  const query: any = {
+    createdBy: userId,
+    isDeleted: false,
+    // Check for time overlap using standard interval overlap logic
+    // Two intervals [A_start, A_end] and [B_start, B_end] overlap if:
+    // A_start < B_end AND A_end > B_start
+    $and: [{ startDate: { $lt: endDate } }, { endDate: { $gt: startDate } }],
+  };
+
+  // Exclude current event when updating
+  if (excludeEventId) {
+    query._id = { $ne: excludeEventId };
+  }
+
+  return await Event.find(query);
+};
+
 // Get all events for a user (with optional date filters)
 export const getAllEvents = async (
     req: Request,
@@ -135,6 +162,30 @@ export const createEvent = async (
             return;
         }
 
+    // 🔥 CRITICAL FIX: Check for overlapping events
+    const overlappingEvents = await checkEventOverlap(
+      userId,
+      new Date(startDate),
+      new Date(endDate)
+    );
+
+    if (overlappingEvents.length > 0) {
+      console.warn(`⚠️ Event overlap detected for user ${userId}`);
+      console.warn(`   Conflicting with ${overlappingEvents.length} event(s)`);
+
+      res.status(409).json({
+        error: "Time conflict detected",
+        message: `You already have ${overlappingEvents.length} event(s) scheduled during this time`,
+        conflictingEvents: overlappingEvents.map((e) => ({
+          id: e._id,
+          title: e.title,
+          startDate: e.startDate,
+          endDate: e.endDate,
+        })),
+      });
+      return;
+    }
+
         const event = new Event({
             title,
             description,
@@ -203,6 +254,37 @@ export const updateEvent = async (
         if (startDate && endDate && new Date(startDate) >= new Date(endDate)) {
             res.status(400).json({ error: "End date must be after start date" });
             return;
+    }
+
+    // 🔥 CRITICAL FIX: Check for overlapping events when dates are being updated
+    if (startDate || endDate) {
+      const finalStartDate = startDate ? new Date(startDate) : event.startDate;
+      const finalEndDate = endDate ? new Date(endDate) : event.endDate;
+
+      const overlappingEvents = await checkEventOverlap(
+        userId,
+        finalStartDate,
+        finalEndDate,
+        id // Exclude current event from overlap check
+      );
+
+      if (overlappingEvents.length > 0) {
+        console.warn(
+          `⚠️ Event overlap detected for user ${userId} while updating ${id}`
+        );
+
+        res.status(409).json({
+          error: "Time conflict detected",
+          message: `You already have ${overlappingEvents.length} event(s) scheduled during this time`,
+          conflictingEvents: overlappingEvents.map((e) => ({
+            id: e._id,
+            title: e.title,
+            startDate: e.startDate,
+            endDate: e.endDate,
+          })),
+        });
+        return;
+      }
         }
 
         // Update fields

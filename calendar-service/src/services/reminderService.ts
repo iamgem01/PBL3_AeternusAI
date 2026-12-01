@@ -12,7 +12,7 @@ interface ReminderEvent {
     title: string;
     startDate: Date;
     location?: string;
-    reminderType?: "ontime" | "5min";
+    reminderType?: "ontime" | "5min" | "15min";
 }
 
 class ReminderService {
@@ -59,6 +59,7 @@ class ReminderService {
 
             // Check for 5-minute reminders
             await this.checkAndSendReminders(now, 5, "5min");
+            await this.checkAndSendReminders(now, 15, "15min");
         } catch (error) {
             console.error("❌ Error checking upcoming events:", error);
         }
@@ -70,7 +71,7 @@ class ReminderService {
     private async checkAndSendReminders(
         now: Date,
         minutesBefore: number,
-        reminderType: "ontime" | "5min"
+        reminderType: "ontime" | "5min" | "15min"
     ) {
         try {
             const startTime = new Date(now.getTime() + minutesBefore * 60 * 1000);
@@ -140,11 +141,11 @@ class ReminderService {
 
             // Customize message based on reminder type
             const messageText =
-                event.reminderType === "5min"
-                    ? `Sự kiện sẽ bắt đầu trong 5 phút`
+                event.reminderType !== "ontime"
+                    ? `Sự kiện sẽ bắt đầu trong ${event.reminderType === "15min" ? 15 : 5} phút`
                     : `Sự kiện đang bắt đầu`;
-            const urgencyIcon = event.reminderType === "5min" ? "⏰" : "🔔";
-            const priority = event.reminderType === "5min" ? "urgent" : "high";
+            const urgencyIcon = event.reminderType !== "ontime" ? "⏰" : "🔔";
+            const priority = event.reminderType !== "ontime" ? "urgent" : "high";
 
             // Create notification via notification-service
             await axios.post(
