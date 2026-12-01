@@ -7,7 +7,7 @@ import type { Awareness } from "y-protocols/awareness";
 // ✅ ĐÚNG: Lấy base URL từ env, thêm /yjs-ws
 const COLLAB_WS_BASE =
     import.meta.env.VITE_COLLAB_SERVICE_URL || "http://localhost:8083";
-const COLLAB_WS_URL = COLLAB_WS_BASE.replace("http", "ws") + "/yjs-ws";
+const COLLAB_WS_URL = (import.meta.env.VITE_YJS_WS_URL || COLLAB_WS_BASE.replace(/^http/, "ws").replace(/\/+$/, "") + "/yjs-ws");
 
 console.log("🔧 Yjs WebSocket URL:", COLLAB_WS_URL);
 

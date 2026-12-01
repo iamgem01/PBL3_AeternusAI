@@ -1,3 +1,4 @@
+const NOTIFICATION_SERVICE_URL = (import.meta.env.VITE_NOTIFICATION_SERVICE_URL || "http://localhost:5004").replace(/\/+$/, "");
 import { useState, useEffect } from 'react';
 import {
     ChevronLeft,
@@ -68,7 +69,7 @@ export const CalendarHeader = ({
 
                 console.log('🔔 Fetching notifications for userId:', userId);
 
-                const response = await fetch('http://localhost:5004/api/notifications?limit=10', {
+                const response = await fetch(`${NOTIFICATION_SERVICE_URL}/api/notifications?limit=10`, {
                     headers: {
                         'x-user-id': userId,
                     },
@@ -147,7 +148,7 @@ export const CalendarHeader = ({
 
             // Archive all notifications
             for (const notif of notifications) {
-                await fetch(`http://localhost:5004/api/notifications/${notif._id}`, {
+                await fetch(`${NOTIFICATION_SERVICE_URL}/api/notifications/${notif._id}`, {
                     method: 'DELETE',
                     headers: {
                         'x-user-id': userId,
@@ -173,7 +174,7 @@ export const CalendarHeader = ({
             const userId = user.id;
             if (!userId) return;
 
-            await fetch(`http://localhost:5004/api/notifications/${notifId}/read`, {
+            await fetch(`${NOTIFICATION_SERVICE_URL}/api/notifications/${notifId}/read`, {
                 method: 'PUT',
                 headers: {
                     'x-user-id': userId,
@@ -207,7 +208,7 @@ export const CalendarHeader = ({
 
             console.log('🧪 Creating test notification for userId:', userId);
 
-            const response = await fetch('http://localhost:5004/api/notifications', {
+            const response = await fetch(`${NOTIFICATION_SERVICE_URL}/api/notifications`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -230,7 +231,7 @@ export const CalendarHeader = ({
                 // Refresh notifications
                 setTimeout(() => {
                     const fetchNotifications = async () => {
-                        const notifResponse = await fetch('http://localhost:5004/api/notifications?limit=10', {
+                        const notifResponse = await fetch(`${NOTIFICATION_SERVICE_URL}/api/notifications?limit=10`, {
                             headers: { 'x-user-id': userId },
                             credentials: 'include',
                         });

@@ -1,47 +1,47 @@
-import React  from 'react';
-import { Link } from 'react-router-dom';
 import {
-    ArrowRight,
-    BookOpen,
-    Send,
-    MapPin,
-    Plane,
-    Users,
-    Type,
-    CheckCircle,
-    Menu,
-    X,
-    Layout,
-    MessageSquare,
-    Pen,
-    Zap,
-    Layers,
-    UserCog,
-    Bot,
-    MousePointer2,
-    Code2,
-    Globe,
-    Sparkles,
-    FileText,
-    ShieldCheck,
-    LockKeyhole,
-    Fingerprint,
-    Terminal,
-    ChevronDown,
-    Infinity as InfinityIcon,
-    Check,
-    Activity,
-    FaPen,
-    FaSyncAlt,
-    FaUsers,
+Activity,
+ArrowRight,
+BookOpen,
+Bot,
+Check,
+CheckCircle,
+ChevronDown,
+Code2,
+FaPen,
+FaSyncAlt,
+FaUsers,
+FileText,
+Fingerprint,
+Globe,
+Infinity as InfinityIcon,
+Layers,
+Layout,
+LockKeyhole,
+MapPin,
+Menu,
+MessageSquare,
+MousePointer2,
+Pen,
+Plane,
+Send,
+ShieldCheck,
+Sparkles,
+Terminal,
+Type,
+UserCog,
+Users,
+X,
+Zap,
 } from "@/components/icons";
+import React from 'react';
+import { Link } from 'react-router-dom';
 
 import { Button } from '@/components/ui/button';
-import "./style.css";
-import  {LogoCloud} from '@/components/ui/logo-cloud-4';
-import  { useState, useEffect } from 'react';
+import { LogoCloud } from '@/components/ui/logo-cloud-4';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
+import { useEffect,useState } from 'react';
+import "./style.css";
 
 
 interface Testimonial {
@@ -88,35 +88,6 @@ const testimonialsData: Testimonial[] = [
         name: "Aliza Khan",
         role: "Sinh viên Y khoa",
     },
-];
-const pricingPlans = [
-    {
-        name: "Solo Explorer",
-        price: "0đ",
-        period: "/mãi mãi",
-        description: "Hoàn hảo cho sinh viên bắt đầu hành trình quản trị tri thức cá nhân.",
-        features: ["100 ghi chú mỗi tháng", "AI hỗ trợ tóm tắt cơ bản", "Đồng bộ 2 thiết bị", "Cộng tác nhóm (tối đa 3 người)"],
-        buttonText: "Bắt đầu miễn phí",
-        popular: false
-    },
-    {
-        name: "Elite Scholar",
-        price: "99k",
-        period: "/tháng",
-        description: "Dành cho những 'chiến thần' đồ án và nghiên cứu chuyên sâu.",
-        features: ["Ghi chú & Blocks không giới hạn", "AI Neural Assistant (GPT-4o)", "Đồng bộ đa nền tảng tức thì", "Cộng tác không giới hạn", "Ưu tiên hỗ trợ 24/7"],
-        buttonText: "Nâng cấp sự nghiệp",
-        popular: true
-    },
-    {
-        name: "Research Lab",
-        price: "249k",
-        period: "/nhóm",
-        description: "Giải pháp tối ưu cho các CLB, nhóm đồ án và lab nghiên cứu.",
-        features: ["Toàn bộ tính năng Elite", "Shared Team Workspace", "Quản lý quyền nâng cao", "Hệ thống Audit Log", "Tên miền tùy chỉnh cho Lab"],
-        buttonText: "Đăng ký cho nhóm",
-        popular: false
-    }
 ];
 
 const firstColumn = testimonialsData.slice(0, 2);
@@ -280,12 +251,7 @@ export const Header = () => {
         </header>
     );
 };
-
-const PlaceholderImage: React.FC<{ alt: string; className?: string }> = ({ alt, className = "w-full h-48 bg-gray-200 rounded-md flex items-center justify-center text-gray-500" }) => (
-    <div className={className}>{alt}</div>
-);
 const LandingPage: React.FC = () => {
-    const [isMenuOpen, setIsMenuOpen] = React.useState(false);
 
     const fadeInUp = {
         initial: { opacity: 0, y: 40, filter: 'blur(10px)' },
@@ -293,11 +259,6 @@ const LandingPage: React.FC = () => {
         viewport: { once: true, margin: "-100px" },
         transition: { duration: 1.2, ease: [0.22, 1, 0.36, 1] }
     }
-    const imageReveal = {
-        initial: { scale: 0.95, opacity: 0, y: 20 },
-        whileInView: { scale: 1, opacity: 1, y: 0 },
-        transition: { duration: 1.5, ease: [0.16, 1, 0.3, 1] }
-    };
 
     // const staggerContainer = {
     //     initial: {},
@@ -391,38 +352,6 @@ const LandingPage: React.FC = () => {
         },
     ];
 
-    const Panel = ({
-                       icon,
-                       title,
-                       description,
-                       children,
-                       borderColor,
-                       bgColor,
-                       textColor,
-                       style,
-                   }: {
-        icon: React.ReactNode;
-        title: string;
-        description: string;
-        children: React.ReactNode;
-        borderColor: string;
-        bgColor: string;
-        textColor: string;
-        style?: React.CSSProperties;
-    }) => (
-        <div
-            className={`rounded-lg shadow-md p-6 border ${borderColor} ${bgColor} ${textColor} `}
-            style={style}
-        >
-            <div className="flex items-center mb-4">
-                <div className="mr-3 flex-shrink-0">{icon}</div>
-                <h3 className="font-semibold text-lg">{title}</h3>
-            </div>
-            <p className="mb-6 max-w-prose">{description}</p>
-            {children}
-        </div>
-    );
-
     // const ContentPlaceholder = ({ children }: { children: React.ReactNode }) => (
     //     <div className="bg-white rounded-md p-4 shadow-inner border border-gray-200 min-h-[240px]">
     //         {children}
@@ -443,28 +372,7 @@ const LandingPage: React.FC = () => {
         { number: "99.9%", label: "Uptime Reliability", icon: <Activity size={24}/>, color: "green", trend: "High Availability" },
     ]
 
-    const testimonials = [
-        {
-            name: "Sarah Johnson",
-            role: "Product Manager",
-            content: "SmartNotes has revolutionized how I organize my thoughts and project ideas. The AI categorization is incredible!",
-            avatar: "SJ"
-        },
-        {
-            name: "Mike Chen",
-            role: "Software Engineer",
-            content: "The search functionality is so fast and accurate. I can find any code snippet or meeting note in seconds.",
-            avatar: "MC"
-        },
-        {
-            name: "Emily Davis",
-            role: "Designer",
-            content: "Beautiful interface and intuitive design. It feels like the notes app I've always wanted.",
-            avatar: "ED"
-        }
-    ];
-
-    const pricingPlans = [
+    const pricingPlans: { name: string; price: string; period: string; description?: string; features: string[]; popular?: boolean; buttonText: string }[] = [
         {
             name: "Free",
             price: "$0",
@@ -958,7 +866,7 @@ const LandingPage: React.FC = () => {
                                     <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-xl transition-all duration-1000 group-hover:scale-110",
                                         stat.color === 'blue' ? "bg-blue-500 shadow-blue-100" : stat.color === 'purple' ? "bg-purple-500 shadow-purple-100" : "bg-pink-500 shadow-pink-100"
                                     )}>
-                                        {React.cloneElement(stat.icon as React.ReactElement, { size: 14, strokeWidth: 3 })}
+                                        {React.cloneElement(stat.icon as React.ReactElement<import("@/components/icons/FluentIcon").FluentIconProps>, { size: 14, strokeWidth: 3 })}
                                     </div>
                                     <div>
                                         <div className="flex items-baseline gap-4 mb-3">

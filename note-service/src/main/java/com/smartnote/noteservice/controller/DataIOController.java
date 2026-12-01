@@ -19,7 +19,6 @@ import java.nio.charset.StandardCharsets;
 @RestController
 @RequestMapping("/api/data") 
 @RequiredArgsConstructor
-@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:5173"}) // Sửa dòng này
 public class DataIOController {
 
     private final ImportService importService;

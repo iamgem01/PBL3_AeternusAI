@@ -5,9 +5,11 @@ spring:
     name: note-service
   data:
     mongodb:
-      uri: mongodb://localhost:27017/collaboration_notes_db
+      uri: ${MONGODB_URI:mongodb://localhost:27017/collaboration_notes_db}
 server:
-  port: 8082
+  port: ${PORT:8082}
+  address: 0.0.0.0
+  forward-headers-strategy: framework
 logging:
   level:
     org.springframework.data.mongodb: DEBUG

@@ -1,12 +1,24 @@
 "use client";
 
-import React, { useState } from "react";
 import {
-    BookOpen, GraduationCap, Briefcase, Palette, PenTool,
-    Terminal, Heart, Target, Library, Stars, Zap, Coffee,
-    Lightbulb, ChevronLeft, ArrowRight, Check
+ArrowRight,
+BookOpen,
+Briefcase,
+Check,
+ChevronLeft,
+Coffee,
+GraduationCap,
+Heart,
+Library,
+Lightbulb,
+Palette,PenTool,
+Stars,
+Target,
+Terminal,
+Zap
 } from "@/components/icons";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence,motion } from "framer-motion";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const cn = (...classes: any[]) => classes.filter(Boolean).join(' ');
@@ -31,7 +43,7 @@ const Button = ({ children, onClick, disabled, className }: any) => {
     );
 };
 
-const OnboardingStepWrapper = ({ title, description, children, onNext, onPrev, step, totalSteps, nextText = "Get Started", loading = false, showSkip = true }: any) => (
+const OnboardingStepWrapper = ({ title, description, children, onNext, onPrev, step, nextText = "Get Started", loading = false, showSkip = true }: any) => (
     <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -134,6 +146,8 @@ export default function OnboardingForm() {
                 body: JSON.stringify({ onboardingData: formData }),
                 credentials: "include",
             });
+
+            if (!res.ok) throw new Error("Failed to save onboarding preferences");
 
             const storedUser = localStorage.getItem("user");
             if (storedUser) {

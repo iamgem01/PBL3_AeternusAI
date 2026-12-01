@@ -55,11 +55,11 @@ app.use(notFoundHandler);
 app.use(errorHandler);
 
 // Start server
-app.listen(PORT, () => {
+app.listen(Number(PORT), "0.0.0.0", () => {
     console.log("🚀 ========================================");
     console.log(`📅 Calendar Service running on port ${PORT}`);
     console.log(`🌐 Frontend URL: ${process.env.FRONTEND_URL}`);
-    console.log(`🗄️  MongoDB: ${process.env.MONGODB_URI}`);
+    console.log("MongoDB connection configured");
     console.log(`🔧 Environment: ${process.env.NODE_ENV}`);
     console.log("🚀 ========================================");
 });

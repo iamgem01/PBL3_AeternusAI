@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
-import { Users, RefreshCw, AlertCircle, FileText } from "@/components/icons";
-import { useNavigate } from "react-router-dom";
+import { AlertCircle,FileText,RefreshCw,Users } from "@/components/icons";
 import { getSharedNotes } from "@/services/collabService";
 import { getAllNotes } from "@/services/noteService";
+import { useEffect,useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 interface Note {
   id: string;
@@ -34,13 +34,6 @@ export default function SidebarTeamspace({ collapsed }: SidebarTeamspaceProps) {
     const [isLoading, setIsLoading] = useState(true);
     const [sharedLoading, setSharedLoading] = useState(true);
     const [sharedError, setSharedError] = useState<string | null>(null);
-
-    const getCacheKey = () => {
-        const userData = localStorage.getItem('user');
-        if (!userData) return 'notes-anonymous';
-        const user = JSON.parse(userData);
-        return `notes-${user.id}`;
-    };
 
     // Fetch all notes từ note-service với error handling tốt hơn
     useEffect(() => {

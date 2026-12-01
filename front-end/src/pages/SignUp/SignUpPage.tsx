@@ -1,13 +1,14 @@
-import React, { useState, useEffect } from 'react';
 import {
-    BookOpen, Sparkles, Rocket, Users, ArrowRight, Globe,
-    Terminal, Check, GraduationCap, Target, BrainCircuit,
-    Stars, Zap, Coffee, Lightbulb, Library, ShieldCheck,
-    Briefcase, PenTool, Palette, Heart, ChevronRight,
-    Lock, ChevronLeft
+BookOpen,
+Lock,
+Rocket,
+ShieldCheck,
+Sparkles,
+Users
 } from "@/components/icons";
-import { motion, AnimatePresence } from 'framer-motion';
-import { useNavigate, Link } from "react-router-dom";
+import { motion } from 'framer-motion';
+import React,{ useEffect,useState } from 'react';
+import { Link,useNavigate } from "react-router-dom";
 
 const cn = (...classes: any[]) => classes.filter(Boolean).join(' ');
 const BACKEND_URL = import.meta.env.VITE_USER_SERVICE_URL || "http://localhost:5000";
@@ -60,7 +61,7 @@ const itemVariants = {
     visible: {
         opacity: 1,
         y: 0,
-        transition: { type: "spring", stiffness: 300, damping: 24 }
+        transition: { type: "spring" as const, stiffness: 300, damping: 24 }
     }
 };
 

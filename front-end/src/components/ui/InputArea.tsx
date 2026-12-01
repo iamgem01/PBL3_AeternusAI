@@ -1,7 +1,7 @@
-import React, { useState, useRef, useEffect } from "react";
-import { Send, Paperclip, FileText, Sparkles } from "@/components/icons";
-import ContextMenu, { type Note } from "./ContextMenu";
+import { FileText,Paperclip,Send } from "@/components/icons";
+import React,{ useEffect,useRef,useState } from "react";
 import type { UserPreferences } from "../../services/api";
+import ContextMenu,{ type Note } from "./ContextMenu";
 
 interface InputAreaProps {
     onSendMessage: (
@@ -32,8 +32,6 @@ const QUICK_ACTIONS = [
 const InputArea: React.FC<InputAreaProps> = ({
                                                  onSendMessage,
                                                  disabled,
-                                                 hasMessages,
-                                                 currentPreferences,
                                              }) => {
     const [message, setMessage] = useState("");
     const [selectedAction, setSelectedAction] = useState<

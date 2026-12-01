@@ -9,9 +9,11 @@ public class CollabServiceApplication {
 	
 	public static void main(String[] args) {
 		// Load biến môi trường từ file .env trước khi khởi động Spring Boot
-		Dotenv dotenv = Dotenv.configure().load();
+		Dotenv dotenv = Dotenv.configure().ignoreIfMissing().load();
 		dotenv.entries().forEach(entry -> {
-			System.setProperty(entry.getKey(), entry.getValue());
+			if (System.getenv(entry.getKey()) == null) {
+                System.setProperty(entry.getKey(), entry.getValue());
+            }
 		});
 		
 		SpringApplication.run(CollabServiceApplication.class, args);

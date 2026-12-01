@@ -56,7 +56,14 @@ const connectDB = async () => {
 const app = express();
 
 const PORT = process.env.PORT || 5000;
-const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
+const FRONTEND_URL = (process.env.FRONTEND_URL || "http://localhost:3000").replace(/\/+$/, "");
+const authCookieOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    path: "/",
+};
+app.set("trust proxy", 1);
 
 // Connect to database
 connectDB();
@@ -68,6 +75,15 @@ app.use(
         credentials: true,
     })
 );
+// Cross-site production cookies require checking the origin of browser writes.
+app.use((req, res, next) => {
+    const origin = req.get("origin");
+    if (process.env.NODE_ENV === "production" && origin &&
+        !["GET", "HEAD", "OPTIONS"].includes(req.method) && origin !== FRONTEND_URL) {
+        return res.status(403).json({ error: "Origin is not allowed" });
+    }
+    next();
+});
 app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -119,7 +135,7 @@ passport.use(
             clientSecret: process.env.GOOGLE_CLIENT_SECRET,
             callbackURL:
                 process.env.GOOGLE_CALLBACK_URL ||
-                "http://localhost:5000/api/auth/google/callback",
+                `${process.env.RENDER_EXTERNAL_URL || "http://localhost:5000"}/api/auth/google/callback`,
         },
         async (accessToken, refreshToken, profile, done) => {
             try {
@@ -193,9 +209,7 @@ app.post("/api/auth/login", (req, res) => {
         );
 
         res.cookie("auth_token", token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
+            ...authCookieOptions,
             maxAge: 24 * 60 * 60 * 1000,
         });
 
@@ -261,9 +275,7 @@ app.post("/api/auth/signup", async (req, res) => {
         );
 
         res.cookie("auth_token", token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
+            ...authCookieOptions,
             maxAge: 24 * 60 * 60 * 1000,
         });
 
@@ -314,9 +326,7 @@ app.get(
             );
 
             res.cookie("auth_token", token, {
-                httpOnly: true,
-                secure: process.env.NODE_ENV === "production",
-                sameSite: "lax",
+                ...authCookieOptions,
                 maxAge: 24 * 60 * 60 * 1000,
             });
 
@@ -331,7 +341,7 @@ app.get(
 
 // Logout
 app.post("/api/auth/logout", (req, res) => {
-    res.clearCookie("auth_token");
+    res.clearCookie("auth_token", authCookieOptions);
     res.json({ message: "Logged out successfully" });
 });
 
@@ -640,7 +650,7 @@ app.use((err, req, res, next) => {
 
 // ==================== START SERVER ====================
 
-app.listen(PORT, () => {
+app.listen(PORT, "0.0.0.0", () => {
     console.log("=================================");
     console.log(`✅ User Service running on http://localhost:${PORT}`);
     console.log(`📝 Environment: ${process.env.NODE_ENV || "development"}`);

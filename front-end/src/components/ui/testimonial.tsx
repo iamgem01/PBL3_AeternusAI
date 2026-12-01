@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from 'react';
 import { motion } from "framer-motion";
-import { Sun, Moon } from "@/components/icons";
+import React from 'react';
 
 interface Testimonial {
     text: string;
@@ -162,7 +161,7 @@ const TestimonialsColumn = (props: {
     );
 };
 
-const TestimonialsSection = () => {
+export const TestimonialsSection = () => {
     return (
         <section
             aria-labelledby="testimonials-heading"

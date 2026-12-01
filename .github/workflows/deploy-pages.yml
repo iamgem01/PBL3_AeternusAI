@@ -32,6 +32,8 @@ jobs:
         run: npm install
 
       - name: Build frontend
+        env:
+          VITE_BASE_PATH: /PBL3_AeternusAI/
         run: npm run build --workspace=front-end
 
       - name: Setup Pages

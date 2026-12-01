@@ -200,7 +200,7 @@ function App() {
     }
 
     return (
-        <BrowserRouter>
+        <BrowserRouter basename={import.meta.env.BASE_URL}>
             <AuthHandler />
       <Toaster position="top-right" expand={true} richColors closeButton />
             <Routes>

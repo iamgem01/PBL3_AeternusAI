@@ -4,7 +4,7 @@ import SockJS from "sockjs-client";
 
 const BASE_URL =
     import.meta.env.VITE_COLLAB_SERVICE_URL || "http://localhost:8083";
-const BROKER_URL = `${BASE_URL}/ws-collab`;
+const BROKER_URL = `${BASE_URL.replace(/\/+$/, "")}/ws-collab`;
 
 export interface NoteUpdateMessage {
     noteId: string;

@@ -14,8 +14,6 @@ import java.util.Map;
 import com.java.smartnote.collabservice.dto.ShareNoteRequest;
 
 @RestController
-@CrossOrigin(origins = "http://localhost:3000", allowCredentials = "true", allowedHeaders = "*", methods = {
-        RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.DELETE, RequestMethod.OPTIONS })
 public class NoteController {
 
     @Autowired

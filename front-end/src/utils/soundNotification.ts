@@ -35,7 +35,7 @@ class SoundNotificationPlayer {
      */
     isEnabled(): boolean {
         const stored = localStorage.getItem("notificationSoundEnabled");
-        return stored !== null ? stored === "true" : true;
+        return stored !== null ? stored === "true" : this.enabled;
     }
 
     /**

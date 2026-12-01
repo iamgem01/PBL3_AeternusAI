@@ -22,7 +22,7 @@ export async function fetchItemsByCategory(category: string): Promise<Item[]> {
 }
 
 const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api";
+  import.meta.env.VITE_API_BASE_URL || `${import.meta.env.VITE_AI_SERVICE_URL || "http://localhost:3001"}/api`;
 
 export interface UserPreferences {
   tone?: 'professional' | 'casual' | 'friendly' | 'technical';

@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Plus, Search, Trash2 } from "@/components/icons";
+import { Plus,Search,Trash2 } from "@/components/icons";
+import React,{ useState } from "react";
 
 export interface FileAttachment {
     name: string;
@@ -163,3 +163,5 @@ const Sidebar: React.FC<SidebarProps> = ({
     );
 };
 
+
+export default Sidebar;

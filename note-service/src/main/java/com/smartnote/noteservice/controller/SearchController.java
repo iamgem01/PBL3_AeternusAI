@@ -11,7 +11,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/notes")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
 public class SearchController {
     
     private final SearchService searchService;

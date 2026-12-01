@@ -8,7 +8,7 @@ import Notification from "./models/Notification.js";
 dotenv.config();
 
 const app = express();
-const PORT = process.env.NOTIFICATION_PORT || 5004;
+const PORT = process.env.PORT || process.env.NOTIFICATION_PORT || 5004;
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
 
 // Middleware
@@ -371,7 +371,7 @@ app.get("/health", (req, res) => {
 });
 
 // Start server
-app.listen(PORT, () => {
+app.listen(PORT, "0.0.0.0", () => {
     console.log("=================================");
     console.log(`✅ Notification Service running on http://localhost:${PORT}`);
     console.log("=================================");
